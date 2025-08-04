@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 軟體分類瀏覽器</title>
+    <!-- 引入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 React 和 ReactDOM CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- 引入 Babel Standalone 用於瀏覽器內 JSX 轉譯 -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        /* 確保 Inter 字體可用，並提供通用字體備用 */
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+    <noscript>您需要啟用 JavaScript 才能運行此應用程式。(You need to enable JavaScript to run this app.)</noscript>
+    <div id="root" class="w-full max-w-4xl"></div>
+
+    <script type="text/babel">
+        // 定義 AI 軟體的數據 (Define AI software data)
+        const aiSoftwareData = {
+            "AI 基礎模型": {
+                icon: "🧠", // 大腦圖示 (Emoji)
+                color: "bg-blue-600", // 類別顏色 (Category color)
+                software: [
+                    {
+                        name: "Grok",
+                        model: "Grok 4.0 (基礎大型語言模型 LLM)", // 已更新為 Grok 4.0
+                        pricing: "免費版 / 付費版 (X Premium / Premium+) (Free / Paid (X Premium / Premium+))",
+                        freeTier: "對所有X用戶免費開放，但有使用限制 (例如每天約10個問題或請求，有限的圖像分析和生成次數) (Free for all X users with usage limits (e.g., approx. 10 questions/requests per day, limited image analysis and generation))",
+                        country: "美國 (USA) (xAI 團隊，辦公室分佈在舊金山、帕羅奧圖、倫敦等地)",
+                        functions: "即時資訊獲取 (X平台數據), 獨特個性與幽默感, 多模態能力 (處理和生成圖像, Grok Vision), 進階推理能力 (Deep Search, Big Brain 模式), 程式碼生成與除錯, 文件摘要與事實查核, 多用途應用 (個人助理、內容創作、客戶支援、教育工具) (Real-time information acquisition (X platform data), unique personality and humor, multimodal capabilities (image processing and generation, Grok Vision), advanced reasoning (Deep Search, Big Brain modes), code generation and debugging, document summarization and fact-checking, versatile applications (personal assistant, content creation, customer support, educational tool))",
+                        downloadLink: "https://x.ai/grok",
+                        logoUrl: "./images/grok_logo.png"
+                    },
+                    {
+                        name: "DeepSeek",
+                        model: "DeepSeek-Chat 系列 (如 DeepSeek-V3-0324), DeepSeek-Coder 系列, DeepSeek-R1-0528 (DeepSeek-Reasoner)",
+                        pricing: "按 Token 使用量計費 (Input/Output Tokens) (Billed per Token usage (Input/Output Tokens))",
+                        freeTier: "提供免費額度或試用期 (Offers free credits or trial period)",
+                        country: "中國 (China)",
+                        functions: "大型語言模型 (LLM), 自然語言理解與生成, 多輪對話, 內容創作, 問答, JSON 輸出, 函數調用 (Function Calling), 程式碼生成與補全 (FIM Completion), 推理能力 (Large Language Model (LLM), natural language understanding and generation, multi-turn dialogue, content creation, Q&A, JSON output, Function Calling, code generation and completion (FIM Completion), reasoning capabilities)",
+                        downloadLink: "https://www.deepseek.com/",
+                        logoUrl: "./images/deepseek_logo.png"
+                    },
+                    {
+                        name: "Copilot",
+                        model: "OpenAI 的 GPT 系列模型 (GPT-4, GPT-4o, DALL-E 3), Microsoft Prometheus 模型, 其他專用模型 (OpenAI's GPT series models (GPT-4, GPT-4o, DALL-E 3), Microsoft Prometheus model, other specialized models)",
+                        pricing: "免費版 / Copilot Pro ($20/月) / Microsoft 365 Copilot ($30/用戶/月) / GitHub Copilot Individual ($10/月) / GitHub Copilot Business ($19/用戶/月) (Free / Copilot Pro ($20/month) / Microsoft 365 Copilot ($30/user/month) / GitHub Copilot Individual ($10/month) / GitHub Copilot Business ($19/user/month))",
+                        freeTier: "Microsoft Copilot (通用版) 提供基本對話、搜尋和圖像生成功能；GitHub Copilot 學生和開源專案維護者可能符合免費資格 (Microsoft Copilot (general) offers basic chat, search, and image generation; GitHub Copilot may be free for students and open-source maintainers)",
+                        country: "美國 (USA) (Microsoft, OpenAI, GitHub)",
+                        functions: "對話式 AI 聊天, 圖像生成, 資訊搜尋與摘要, 跨應用程式整合 (Windows, Microsoft 365), 工作效率提升 (Word, Excel, PowerPoint, Outlook, Teams 整合), Copilot Memory, 大檔案處理, 程式碼自動補全, 程式碼生成, 程式碼解釋與除錯 (Conversational AI chat, image generation, information search and summarization, cross-application integration (Windows, Microsoft 365), productivity enhancement (Word, Excel, PowerPoint, Outlook, Teams integration), Copilot Memory, large file processing, code auto-completion, code generation, code explanation and debugging)",
+                        downloadLink: "https://www.microsoft.com/en-us/microsoft-copilot",
+                        logoUrl: "./images/copilot_logo.png"
+                    },
+                    {
+                        name: "Qwen",
+                        model: "大型語言模型 (LLM) 和大型多模態模型 (LMM) 系列 (Qwen-VL 系列, QwQ-32B-Preview, Qwen-Turbo, Qwen-Plus, Qwen-Max 等) (Large Language Model (LLM) and Large Multimodal Model (LMM) series (Qwen-VL series, QwQ-32B-Preview, Qwen-Turbo, Qwen-Plus, Qwen-Max, etc.))",
+                        pricing: "按 Token 使用量計費 (Input/Output Tokens) (例如 Qwen-Turbo, Qwen-Plus, Qwen-Max, Qwen-VL-Max) (Billed per Token usage (Input/Output Tokens) (e.g., Qwen-Turbo, Qwen-Plus, Qwen-Max, Qwen-VL-Max))",
+                        freeTier: "提供免費額度或試用期 (Offers free credits or trial period)",
+                        country: "中國 (China) (阿里巴巴雲 Alibaba Cloud 旗下的 Qwen 團隊)",
+                        functions: "多模態能力 (處理和生成文本、圖像、音訊、影片), 自然語言理解與生成, 程式碼輔助 (編寫、優化、理解), 長上下文處理 (128K tokens), 邏輯推理, 多語言支援 (100+ 語言和方言), AI 代理能力, 設備控制 (PC 和手機應用程式), 雲端整合 (與阿里巴巴雲生態系) (Multimodal capabilities (processing and generating text, images, audio, video), natural language understanding and generation, code assistance (writing, optimizing, understanding), long context processing (128K tokens), logical reasoning, multi-language support (100+ languages and dialects), AI agent capabilities, device control (PC and mobile apps), cloud integration (with Alibaba Cloud ecosystem))",
+                        downloadLink: "https://www.tongyi.com/qianwen", // Updated download link
+                        logoUrl: "./images/qwen_logo.png"
+                    },
+                    {
+                        name: "MiniMax",
+                        model: "多種自研多模態大模型 (ABAB 系列, MiniMax-M1, MiniMax-Text-01, MiniMax-VL-01, speech-01, T2A-01-HD) (Multiple self-developed multimodal large models (ABAB series, MiniMax-M1, MiniMax-Text-01, MiniMax-VL-01, speech-01, T2A-01-HD))",
+                        pricing: "按 Token/字符/次數計費 (API 調用) (Billed per Token/character/call (API calls)) (例如文本模型每百萬 Token $0.15-$0.70 美元, 語音模型每百萬字符 $30 美元, 語音克隆每次 $15 美元) (e.g., text models $0.15-$0.70 per 1M Tokens, speech models $30 per 1M characters, voice cloning $15 per call)",
+                        freeTier: "針對應用程式提供每日免費積分 (例如海螺 AI), API 服務通常提供免費額度 (Daily free credits for apps (e.g., Hailuo AI), API services usually offer free tiers)",
+                        country: "中國 (China) (由前中國科技巨頭資深研究人員和工程師於2021年底成立)",
+                        functions: "大型語言模型 (LLMs) (多輪對話、內容創作、問答、長上下文處理、複雜推理), 大型多模態模型 (LMMs) (理解和處理圖像及文本), 影片生成 (Text-to-Video, Image-to-Video, 海螺 AI), 語音技術 (高品質語音合成、快速語音克隆、多維預設語音), AI 應用平台 (Talkie, 星野), AI Agent 能力 (Large Language Models (LLMs) (multi-turn dialogue, content creation, Q&A, long context processing, complex reasoning), Large Multimodal Models (LMMs) (understanding and processing images and text), video generation (Text-to-Video, Image-to-Image, Hailuo AI), speech technology (high-quality voice synthesis, fast voice cloning, multi-dimensional preset voices), AI application platforms (Talkie, Xingye), AI Agent capabilities)",
+                        downloadLink: "https://www.minimaxi.com/",
+                        logoUrl: "./images/minimax_logo.png"
+                    },
+                    {
+                        name: "Mistral AI",
+                        model: "大型語言模型 (LLMs) 和大型多模態模型 (LMMs) (Mistral 7B, Mixtral 8x7B, Mistral Large, Mistral Small) (Large Language Models (LLMs) and Large Multimodal Models (LMMs) (Mistral 7B, Mixtral 8x7B, Mistral Large, Mistral Small))",
+                        pricing: "API 服務 (按 Token 使用量計費) (例如 Mistral Large 輸入 $8.00/1M Token, 輸出 $24.00/1M Token) / Le Chat (免費版 / Pro 訂閱 $14.99/月) (API services (billed per Token usage) (e.g., Mistral Large input $8.00/1M Token, output $24.00/1M Token) / Le Chat (Free / Pro subscription $14.99/month))",
+                        freeTier: "提供開源模型和API免費額度；Le Chat 提供基本功能 (Offers open-source models and free AI credits; Le Chat offers basic features)",
+                        country: "法國 (France) (位於巴黎，由 Google DeepMind 和 Meta 等頂尖 AI 研究機構的資深科學家組成)",
+                        functions: "高效能、成本效益, 文本生成、摘要、分類、補全, 程式碼生成, 多語言任務 (英文、法文、義大利文、德文、西班牙文), 先進推理能力, 智慧客服、個人助理, 多模態功能 (Le Chat 支援網頁搜尋、文件分析、圖像生成), 設備本地運行 (部分模型) (High-performance, cost-effective, text generation, summarization, classification, completion, code generation, multilingual tasks (English, French, Italian, German, Spanish), advanced reasoning, smart customer service, personal assistant, multimodal capabilities (Le Chat supports web search, document analysis, image generation), local device execution (some models))",
+                        downloadLink: "https://mistral.ai/",
+                        logoUrl: "./images/mistral_ai_logo.png"
+                    },
+                    {
+                        name: "Meta AI",
+                        model: "Llama 系列模型 (Llama 3), 視覺模型 (Emu) (Llama series models (Llama 3), visual models (Emu))",
+                        pricing: "免費版 (Free)",
+                        freeTier: "目前核心功能免費提供給其應用程式用戶 (Currently core features are free for its app users)",
+                        country: "美國 (USA) (Meta Platforms, Inc.)",
+                        functions: "對話式 AI 助手 (WhatsApp, Instagram, Facebook Messenger 整合), 即時圖像生成, 資訊搜尋 (整合 Google 和 Bing), 影片生成 (研究中) (Conversational AI assistant (WhatsApp, Instagram, Facebook Messenger integration), real-time image generation, information search (integrates Google and Bing), video generation (under research))",
+                        downloadLink: "https://ai.meta.com/",
+                        logoUrl: "./images/meta_ai_logo.png"
+                    },
+                    {
+                        name: "ChatGPT",
+                        model: "GPT 系列模型 (GPT-3.5, GPT-4o) (GPT series models (GPT-3.5, GPT-4o))",
+                        pricing: "免費版 / ChatGPT Plus ($20/月) / ChatGPT Team/Enterprise (Free / ChatGPT Plus ($20/month) / ChatGPT Team/Enterprise)",
+                        freeTier: "可使用 GPT-3.5 模型，有使用限制 (Can use GPT-3.5 model with usage limits)",
+                        country: "美國 (USA) (OpenAI)",
+                        functions: "自然語言對話、內容創作、程式碼生成 (Natural language conversation, content creation, code generation), 圖像生成 (整合 DALL-E 3), 語音對話, 數據分析 (Conversational AI, text generation (articles, scripts, code, emails, poems), code generation and debugging, image generation (integrates DALL-E 3), voice conversation, data analysis)",
+                        downloadLink: "https://chatgpt.com/",
+                        logoUrl: "./images/chatgpt_logo.png"
+                    },
+                    {
+                        name: "Claude",
+                        model: "Claude 系列模型 (Claude 3 Opus, Sonnet, Haiku) (Claude series models (Claude 3 Opus, Sonnet, Haiku))",
+                        pricing: "免費版 / Claude Pro ($20/月) / API 服務 (Free / Claude Pro ($20/month) / API services)",
+                        freeTier: "可使用部分 Claude 模型 (如 Claude 3 Haiku) 進行基礎對話，有每日訊息數量限制 (Can use some Claude models (e.g., Claude 3 Haiku) for basic conversations with daily message limits)",
+                        country: "美國 (USA) (Anthropic)",
+                        functions: "安全對話, 長文本處理, 推理與程式碼, 多模態輸入 (可接受圖像) (Safe conversations, long text processing, reasoning and code, multimodal input (can accept images))",
+                        downloadLink: "https://claude.ai/",
+                        logoUrl: "./images/claude_logo.png"
+                    },
+                    {
+                        name: "Google Gemini",
+                        model: "Gemini 系列多模態大型語言模型 (LLMs) 家族 (Ultra, Pro, Flash, Nano) (Gemini family of multimodal large language models (LLMs) (Ultra, Pro, Flash, Nano))",
+                        pricing: "免費版 / Google AI Pro ($19.99/月) / Google AI Ultra ($249.99/月) / Gemini for Google Cloud (按 Token 或用戶計費) (Free / Google AI Pro ($19.99/month) / Google AI Ultra ($249.99/month) / Gemini for Google Cloud (billed per Token or user))",
+                        freeTier: "提供基本的對話、搜尋和圖像生成功能，每日使用上限可能有限制 (Offers basic chat, search, and image generation with potential daily usage limits)",
+                        country: "美國 (USA) (Google AI 團隊，Google DeepMind 開發)",
+                        functions: "多模態處理 (文字、程式碼、圖像、音訊、影片、PDFs), 對話式 AI 聊天, 內容創作, 圖像生成 (整合 Imagen 4), 影片生成 (整合 Veo), 資訊搜尋與摘要 (整合 Google Search), 跨應用程式整合 (Google 生態系), 程式碼生成與除錯, 文件分析, 學習輔助, 語音對話 (Gemini Live), 深度研究 (Multimodal processing (text, code, image, audio, video, PDFs), conversational AI chat, content creation, image generation (integrates Imagen 4), video generation (integrates Veo), information search and summarization (integrates Google Search), cross-application integration (Google ecosystem), code generation and debugging, document analysis, learning assistance, voice conversation (Gemini Live), deep research)",
+                        downloadLink: "https://gemini.google.com/",
+                        logoUrl: "./images/google_gemini_logo.png"
+                    }
+                ]
+            },
+            "AI Agent": {
+                icon: "🤖", // 機器人圖示 (Emoji)
+                color: "bg-purple-700", // 類別顏色 (Category color)
+                software: [
+                    {
+                        name: "Manus AI",
+                        model: "Manus AI 是一款基於多種模型的通用型 AI Agent。它被設計成能夠獨立思考、規劃並執行複雜任務的系統。它的核心技術在於整合了：核心 AI 語言模型： 雖然研發團隊聲稱是獨立開發的，但有部分測試者質疑其可能是基於現有的 LLM 進行微調。自主規劃與執行演算法： 能夠將抽象的目標（例如「幫我分析特斯拉的股票」）分解成多個可執行的子任務（例如：蒐集財報、分析市場情緒、生成圖表），並自動執行這些步驟。",
+                        pricing: "提供不同的訂閱方案，以滿足不同用戶的需求：每月 19 美元、每月 39 美元、每月 199 美元。付費方案通常會提供更多的任務次數、進階功能與優先支援服務。",
+                        freeTier: "提供慷慨的免費權限，讓用戶能夠體驗其功能：每日免費任務： 所有用戶每天都可獲得 1 次免費任務的額度。一次性點數獎勵： 新註冊用戶可獲得一次性的 1,000 點數獎勵。每日重置： 未使用的免費任務點數會在每日凌晨 0 時（台灣時間）重置，不會累積。",
+                        country: "根據報導，Manus AI 由一個中國團隊研發，該團隊也開發了知名的 AI 工具 Monica.im。",
+                        functions: "將用戶的抽象想法轉化為實際的行動與成果，其核心在於自主交付完整任務。常見的應用情境包括：市場與數據分析、內容創作與設計、生活與旅遊規劃、教育內容製作、文件與合約管理。",
+                        downloadLink: "https://manus.ai/",
+                        logoUrl: "./images/manus_ai_logo.png"
+                    },
+                    {
+                        name: "AutoGPT",
+                        model: "AutoGPT 本身並非獨立的 AI 模型，而是一個基於大型語言模型（LLMs）的開源應用程式。它主要利用 OpenAI 的 GPT-4 和 GPT-3.5 等模型作為其「大腦」來進行思考、推理和規劃。換句話說，AutoGPT 是一個「框架」，讓底層的 LLM 能夠自主地執行多步驟的任務。",
+                        pricing: "AutoGPT 本身是免費且開源的軟體，因此沒有會員費用。然而，運行 AutoGPT 會產生費用，因為你需要使用 OpenAI 的 API 服務。API 費用： 運行 AutoGPT 所產生的費用，會直接由 OpenAI 向你收取。使用 GPT-4 的費用會比 GPT-3.5 高，具體費用取決於你執行的任務複雜度和時間長度。",
+                        freeTier: "軟體本身免費：你可以免費從 GitHub 下載、修改和運行 AutoGPT 的程式碼。API 使用限制：如果你使用 OpenAI API 的免費試用額度，在額度用完後就需要付費。此外，AutoGPT 還可以與其他一些免費的語言模型（如 Hugging Face 上的模型）整合，但這些模型的性能通常不如 GPT-4。",
+                        country: "AutoGPT 是一個開源社群專案，最初由 Toran Bruce Richards 創建。由於其開源性質，來自全球各地的開發者都為其貢獻程式碼，因此它沒有單一的研發團隊國家。",
+                        functions: "自主地實現給定的目標，它能將複雜的任務分解成多個子任務，並自動執行整個流程。網路瀏覽：能夠自主地搜尋、瀏覽和讀取網站上的資訊。檔案管理：能夠讀取和寫入本地檔案。多步驟處理：能夠將複雜的任務，例如市場研究、程式開發等，分解成多個清晰的步驟來執行。",
+                        downloadLink: "https://github.com/Significant-Gravitas/AutoGPT",
+                        logoUrl: "./images/autogpt_logo.png"
+                    },
+                    {
+                        name: "AgentGPT",
+                        model: "AgentGPT 本身並不是一個獨立的 AI 模型，而是一個網頁應用程式，它利用 OpenAI 的 GPT-4 和 GPT-3.5 等大型語言模型（LLMs）作為其核心。它的主要作用是提供一個友善的介面，讓使用者無需任何程式編碼知識，就能輕鬆體驗 AI Agent 的功能。",
+                        pricing: "AgentGPT 的網站通常是免費使用的，但它需要你提供自己的 OpenAI API 金鑰。因此，費用會根據你使用 API 的用量來產生，而不是直接向 AgentGPT 支付會員費。API 費用： 運行 AgentGPT 所產生的費用，會直接由 OpenAI 向你收取。使用 GPT-4 的費用會比 GPT-3.5 高，具體費用取決於你執行的任務複雜度和時間長度。",
+                        freeTier: "AgentGPT 提供了非常便利的免費使用方式：網頁介面免費： 你可以完全免費地使用 AgentGPT 的網頁介面來設定和啟動任務。API 試用額度： 如果你使用 OpenAI 的免費 API 試用額度，在額度用完後就需要付費。此外，AgentGPT 還可以與其他一些免費的語言模型整合，但這些模型的性能通常不如 GPT-4。",
+                        country: "AgentGPT 是一個開源專案，最初由 Asim Shrestha 創建。由於其開源性質，它沒有單一的研發團隊國家，而是由全球各地的開發者共同協作和貢獻。",
+                        functions: "自主任務執行：你只需在網頁上輸入一個高層次的目標，AgentGPT 便會自動創建子任務、執行這些任務，並不斷反思和修正，直到達成目標。網頁瀏覽與檔案處理：能夠自主地搜尋、瀏覽和讀取網站上的資訊，並將其整理成報告或檔案。視覺化進度：介面會以視覺化的方式展示 AI Agent 正在執行的每一個步驟，讓使用者能清楚地了解任務進度。",
+                        downloadLink: "https://agentgpt.reworkd.ai/",
+                        logoUrl: "./images/agentgpt_logo.png"
+                    },
+                    {
+                        name: "BabyAGI",
+                        model: "BabyAGI 本身並不是一個獨立的 AI 模型，而是一個基於大型語言模型（LLMs）的開源程式碼。它主要利用 OpenAI 的 GPT-4 或 GPT-3.5 作為其推理核心，並透過一系列演算法來實現自主任務執行。它的運作原理可以簡單描述為一個任務管理系統：任務清單（Task List）：BabyAGI 會維護一個待辦任務清單，並依序處理。任務生成與執行：它會根據一個主要目標，生成一系列子任務，並將這些任務放入清單中。然後它會執行清單中的第一個任務，並根據結果重新評估和調整清單。",
+                        pricing: "BabyAGI 本身是免費且開源的軟體，因此沒有會員費用。然而，運行 BabyAGI 會產生費用，因為你需要使用 OpenAI 的 API 服務。API 費用：你需要有自己的 OpenAI API 金鑰，費用會根據你使用 GPT-4 或 GPT-3.5 的用量來計算。具體費用取決於你執行的任務複雜度和時間長度，可能會從幾美分到幾十美元不等。",
+                        freeTier: "BabyAGI 的「免費」性質是基於其開源的特點。軟體本身免費：你可以從 GitHub 免載、修改和運行 BabyAGI 的程式碼。API 使用限制：如果你使用 OpenAI API 的免費試用額度，在額度用完後就需要付費。此外，BabyAGI 還可以與其他一些免費的語言模型整合，但這些模型的性能通常不如 GPT-4。",
+                        country: "BabyAGI 是一個開源社群專案，最初由 Yohei Nakajima 創建。由於其開源性質，來自全球各地的開發者都為其貢獻程式碼，因此它沒有單一的研發團隊國家。",
+                        functions: "任務導向：整個運作過程都圍繞著一個動態更新的任務清單，善於一步步地完成目標。專注於單一目標：它會專注於一個特定的目標，並持續產生、執行和調整任務，以達到最佳結果。自主學習與修正：它會根據每個任務的執行結果，不斷反思和修正，以優化其下一步的行動。",
+                        downloadLink: "https://github.com/yoheinakajima/babyagi",
+                        logoUrl: "./images/babyagi_logo.png"
+                    },
+                    {
+                        name: "Cognosys AI",
+                        model: "Cognosys AI 是一個商業化的 AI Agent 平台，它使用多個先進的大型語言模型（LLMs）作為核心。雖然它沒有公開其特定的模型組合，但這類型的 AI Agent 通常會整合如 GPT-4 或 Claude 等模型來進行複雜的推理和規劃。Cognosys AI 的獨特之處在於其「Agent」架構，讓底層的 LLM 能夠：自主規劃： 將一個高層次的目標分解為多個可執行的步驟。工具使用： 透過內建的工具（如網頁瀏覽器）執行任務。即時反思： 在執行過程中不斷評估進度，並在必要時調整策略。",
+                        pricing: "專業版（Pro）： 每月 15 美元。報價制（Quotation Based）： 針對企業或需要客製化解決方案的用戶，價格需聯繫官方報價。",
+                        freeTier: "提供了免費版本，讓使用者能夠在付費前體驗其核心功能：有限功能： 免費版本的功能可能有所限制。10 次任務額度： 免費方案提供 10 次任務點數，讓使用者可以嘗試執行小型任務。",
+                        country: "由於 Cognosys AI 是一個商業化軟體，其母公司或研發團隊資訊並未廣泛公開。但根據一些資料，其總部位於 美國。",
+                        functions: "自動化複雜的任務，讓使用者能夠將繁瑣的工作交由 AI Agent 來完成。平台整合了網頁瀏覽、檔案管理、程式碼執行等工具，讓 AI Agent 能夠在一個環境中完成多樣化的任務。友善的網頁介面，降低了 AI Agent 的使用門檻。",
+                        downloadLink: "https://cognosys.ai/",
+                        logoUrl: "./images/cognosys_ai_logo.png"
+                    },
+                    {
+                        name: "GPT-4o (OpenAI)",
+                        model: "GPT-4o 中的 \"o\" 代表 \"omni\"，意思是「全能」。它是一款單一模型，能原生處理文字、音訊和圖像等多種輸入，並產生多模態的輸出。與之前的模型不同，GPT-4o 並非將多個單獨的模型拼湊起來，而是從頭到尾都在一個神經網路中處理所有輸入與輸出。多模態能力： 能夠即時理解、分析並回應音訊、影片和圖像內容，平均回應時間為 320 毫秒，接近人類對話反應速度。Agent 能力： OpenAI 也在持續開發 Agent 相關功能。例如，他們推出了 GPT-4.1 系列模型，專為 AI Agent 開發設計，其上下文更長、成本更低、穩定性更高，是開發 AI Agent 的關鍵利器。此外，OpenAI 的 ChatGPT Agent 能夠主動瀏覽網頁、分析資料，並規劃執行多步驟流程。",
+                        pricing: "ChatGPT Plus： 每月 20 美元。ChatGPT Team： 每人每月 25 至 30 美元（依年繳或月繳而定）。ChatGPT Enterprise： 針對大型企業，需聯繫 OpenAI 業務以獲取報價。API 使用： 費用會根據使用的模型版本和輸入輸出的詞元（tokens）數量來計費。",
+                        freeTier: "OpenAI 正在逐步將 GPT-4o 的功能開放給免費使用者。免費使用： 儘管有使用限制，但目前免費版使用者也能體驗 GPT-4o 的部分功能，例如使用 GPT-4o 模型進行對話、資料分析和檔案上傳等。有使用限制： 免費版會有提問次數和配額限制，在高峰期使用時可能會被要求切換到較舊的模型。",
+                        country: "OpenAI，位於美國。",
+                        functions: "即時多模態對話, 即時口譯與翻譯, 視覺分析與協作, Agent 功能 (能夠自主地瀏覽網頁、填寫表單、分析資料，並主動規劃和執行多步驟流程)。",
+                        downloadLink: "https://chatgpt.com/",
+                        logoUrl: "./images/gpt4o_logo.png"
+                    },
+                    {
+                        name: "Claude 3 (Anthropic)",
+                        model: "Claude 3 (Anthropic), 在長篇任務處理和邏輯推理方面表現卓越。其內在 Agent 邏輯讓它能自行進行思考和規劃。",
+                        pricing: "訂閱 Claude Pro 方案，費用為每月 $20。",
+                        freeTier: "可使用部分 Claude 模型 (如 Claude 3 Haiku) 進行基礎對話，有每日訊息數量限制 (Can use some Claude models (e.g., Claude 3 Haiku) for basic conversations with daily message limits)。",
+                        country: "Anthropic，位於美國。",
+                        functions: "在長篇任務處理和邏輯推理方面表現卓越，能自行進行思考和規劃。",
+                        downloadLink: "https://claude.ai/",
+                        logoUrl: "./images/claude_3_logo.png"
+                    },
+                    {
+                        name: "Gemini (Google)",
+                        model: "Gemini 並非單一模型，而是由 Google DeepMind 開發的一系列功能強大的多模態大型語言模型（LLMs）。其「多模態」的特性，代表它從設計之初就能同時理解與處理多種類型的資料，包含文字、圖片、音訊及影片。Agent 能力： Gemini 模型具備強大的工具使用（Tool Use）能力，讓它能像 AI Agent 一樣，自主運用 Google Search 或其他應用程式等外部工具，來完成多個步驟的複雜任務。",
+                        pricing: "一般使用者：Google AI Advanced（按月付費）、Google AI Ultra（月費制）。開發者：按用量付費，主要依據輸入與輸出的詞元（tokens）數量計費。",
+                        freeTier: "一般使用者：免費使用網頁版或手機版 Gemini App。開發者：Gemini API 提供了每月特定數量的詞元免費額度。",
+                        country: "Google，位於美國。",
+                        functions: "多模態理解、長篇上下文處理、高階推理與程式編碼、工具使用與代理。",
+                        downloadLink: "https://gemini.google.com/",
+                        logoUrl: "./images/google_gemini_logo.png"
+                    },
+                    {
+                        name: "Llama 3 (Meta)",
+                        model: "Llama 3 是一系列由 Meta 開發的預訓練和指令微調的自迴歸語言模型。它採用了優化的 Transformer 架構，並專為高效能和擴展性而設計。模型大小： Llama 3 包含多個版本，目前已發布 80 億參數（8B）、700 億參數（70B）和 4050 億參數（405B）的模型。技術特點： 採用了擁有 128K 詞彙的詞元分詞器，能更有效地編碼語言，並在部分模型中使用了分組查詢注意力（GQA）來提升推論效率。",
+                        pricing: "Llama 3 基本上是免費且開源的，主要以社群授權的方式發布。商業授權： 雖然免費，但授權協議中通常包含一些限制，例如每月活躍用戶數超過 7 億的應用需要向 Meta 申請額外授權。平台使用： 如果透過 Google Cloud Vertex AI 等雲端服務商或第三方平台使用 Llama 3，則會根據使用量按需收費（例如以每百萬詞元計價）。",
+                        freeTier: "由於 Llama 3 是開源模型，其免費權限非常廣泛。無限制的免費使用： 只要你符合授權協議的規定，就可以免費下載、使用、修改和分發模型。這使得它成為開發者和研究人員的理想選擇。免費試用： 許多整合 Llama 3 的平台（例如一些 API 服務商）會提供免費試用額度，讓你在付費前先體驗其功能。",
+                        country: "Meta，位於美國。",
+                        functions: "文字生成： 能夠撰寫多種格式的創意內容，例如詩歌、腳本、電子郵件和文章。程式碼生成與除錯： 在程式碼相關任務中表現出色，能協助生成程式碼、解釋程式碼邏輯或進行除錯。問答與對話： 作為強大的基礎模型，它能提供準確且有深度的回答，並用於建構對話式 AI 應用。Agent 應用開發： Llama 3 具備出色的工具使用（Tool Use）能力，使其成為開發 AI Agent 的理想基礎模型。",
+                        downloadLink: "https://llama.meta.com/",
+                        logoUrl: "./images/llama_3_logo.png"
+                    }
+                ]
+            },
+            "AI 圖像生成": {
+                icon: "🖼️", // 圖像圖示 (Emoji)
+                color: "bg-green-600", // 類別顏色 (Category color)
+                software: [
+                    {
+                        name: "Krea",
+                        model: "專有生成式 AI 模型 (Proprietary Generative AI Model)",
+                        pricing: "免費試用 / 付費方案 (每月約 $8 美元起) (Free trial / Paid plans (from approx. $8/month))",
+                        freeTier: "通常提供有限的免費使用次數或功能 (Usually offers limited free uses or features)",
+                        country: "美國 (USA) (Krea AI)",
+                        functions: "即時圖像生成、圖像增強 (Upscaling)、圖像編輯 (風格、光照、紋理調整)、標誌生成、圖像到圖像 (Real-time image generation, image enhancement (upscaling), image editing (style, lighting, texture adjustment), logo generation, image-to-image)",
+                        downloadLink: "https://www.krea.ai/",
+                        logoUrl: "./images/krea_logo.png"
+                    },
+                    {
+                        name: "Ideogram",
+                        model: "自研圖像生成模型 (特別在文字渲染方面卓越) (Self-developed image generation model (excels in text rendering))",
+                        pricing: "免費版 / Plus Plan ($15/月) (Free / Plus Plan ($15/month))",
+                        freeTier: "每日一定數量的免費生成次數 (A certain number of free generations daily)",
+                        country: "加拿大 (Canada) (Ideogram AI)",
+                        functions: "高品質文字渲染 (圖像中生成準確文字), 圖像生成 (多種風格), 多種風格選擇, 圖像編輯與變化, 字體混合 (High-quality text rendering (accurate text in images), image generation (various styles), multiple style options, image editing and variations, font blending)",
+                        downloadLink: "https://ideogram.ai/",
+                        logoUrl: "./images/ideogram_logo.png"
+                    },
+                    {
+                        name: "Adobe Firefly",
+                        model: "Adobe 自研 Firefly 模型家族 (訓練數據主要來自 Adobe Stock 圖庫、開放許可內容和公共領域內容) (Adobe's self-developed Firefly model family (trained on Adobe Stock, open-licensed, and public domain content))",
+                        pricing: "免費版 / 付費版 (包含在 Adobe Creative Cloud 訂閱計畫中 或 Firefly Premium Plan 約 $4.99/月) (Free / Paid (included in Adobe Creative Cloud subscriptions or Firefly Premium Plan approx. $4.99/month))",
+                        freeTier: "提供有限的生成點數 (Offers limited generative credits)",
+                        country: "美國 (USA) (Adobe Systems)",
+                        functions: "文字轉圖像, 文字效果, 生成式填充 (Generative Fill), 生成式擴展 (Generative Expand), 文字轉向量圖, 3D 到圖像, 影片編輯整合 (Text-to-image, text effects, Generative Fill, Generative Expand, text-to-vector, 3D-to-image, video editing integration)",
+                        downloadLink: "https://firefly.adobe.com/?media=featured",
+                        logoUrl: "./images/adobe_firefly_logo.png"
+                    },
+                    {
+                        name: "Recraft",
+                        model: "自研生成式 AI 模型 (針對向量圖、點陣圖、圖示和插圖的生成和編輯進行優化) (Self-developed generative AI model (optimized for vector, raster, icon, and illustration generation and editing))",
+                        pricing: "免費版 / Basic Plan ($12/月 或 年繳約 $10/月) / Advanced Plan ($33/月 或 年繳約 $27/月) / Professional Plan ($60/月 或 年繳約 $48/月) (Free / Basic Plan ($12/month or approx. $10/month annually) / Advanced Plan ($33/month or approx. $27/month annually) / Professional Plan ($60/month or approx. $48/month annually))",
+                        freeTier: "每日50個免費積分，公共生成圖像，每個提示最多2張圖像 (50 free credits daily, public image generation, max 2 images per prompt)",
+                        country: "英國 (UK) (Recraft AI)",
+                        functions: "一鍵風格化 (圖像或文本轉換風格), 向量圖生成與編輯, 點陣圖生成, 圖示和插圖生成, 圖層編輯, 色彩調色板生成, AI向量化工具, 模擬圖生成器, 圖像升級器, 背景去除工具, AI橡皮擦, 高質量高清提升功能, 商業用途優化, 品牌一致性工具, 20多種高級風格 (寫實、藝術插畫、3D 渲染、卡通、動漫), 上傳參考圖像指導AI (One-click stylization (image or text style transfer), vector graphic generation and editing, raster image generation, icon and illustration generation, layer editing, color palette generation, AI vectorization tool, mockup generator, image upscaler, background removal tool, AI eraser, high-quality HD enhancement, commercial use optimization, brand consistency tools, 20+ advanced styles (realistic, artistic illustration, 3D rendering, cartoon, anime), upload reference images to guide AI)",
+                        downloadLink: "https://www.recraft.ai/",
+                        logoUrl: "./images/recraft_logo.png",
+                        youtubeTutorialLink: "https://www.youtube.com/watch?v=394RXjnkNDY&t=201s"
+                    },
+                    {
+                        name: "Canva AI",
+                        model: "整合多種 AI 模型 (OpenAI DALL-E, Canva 自研模型, 其他合作夥伴技術) (Integrates multiple AI models (OpenAI DALL-E, Canva's own models, other partner technologies))",
+                        pricing: "免費版 / Canva Pro ($12.99/月 或 年繳約 $9.99/月) / Canva for Teams/Enterprise (Free / Canva Pro ($12.99/month or approx. $9.99/month annually) / Canva for Teams/Enterprise)",
+                        freeTier: "提供基本的 AI 功能和大量免費素材 (Offers basic AI features and a large library of free assets)",
+                        country: "澳洲 (Australia) (Canva)",
+                        functions: "Magic Design (自動生成設計方案), Magic Write (文字生成), Magic Edit (移除/替換/添加圖像元素), Magic Grab (識別主體/背景), 文字轉圖像, 影片編輯 (AI 特效和轉場), 翻譯 (Magic Design (auto-generates design proposals), Magic Write (text generation), Magic Edit (remove/replace/add image elements), Magic Grab (identifies subject/background), text-to-image, video editing (AI effects and transitions), translation)",
+                        downloadLink: "https://www.canva.com/zh_tw/",
+                        logoUrl: "./images/canva_ai_logo.png"
+                    },
+                    {
+                        name: "Pebblely",
+                        model: "專有生成式 AI 模型 (專門訓練用於產品攝影和場景生成) (Proprietary generative AI model (specially trained for product photography and scene generation))",
+                        pricing: "免費試用 / Starter Plan ($19/月) / Pro Plan ($39/月) / Unlimited Plan ($199/月) (Free trial / Starter Plan ($19/month) / Pro Plan ($39/month) / Unlimited Plan ($199/month))",
+                        freeTier: "提供有限的免費生成次數 (Offers limited free generations)",
+                        country: "美國 (USA) (Pebblely)",
+                        functions: "AI 產品攝影 (自動生成專業背景和場景), 場景生成, 陰影和光照調整, 客製化背景 (文字提示), 批量處理 (AI product photography (auto-generates professional backgrounds and scenes), scene generation, shadow and lighting adjustment, custom backgrounds (text prompts), batch processing)",
+                        downloadLink: "https://pebblely.com/",
+                        logoUrl: "./images/pebblely_logo.png"
+                    },
+                    {
+                        name: "Perplexity (Image Gen)",
+                        model: "整合多種頂尖模型 (OpenAI GPT 系列, Anthropic Claude 系列), 自研檢索增強生成 (RAG) 模型 (Integrates multiple top models (OpenAI GPT series, Anthropic Claude series), self-developed Retrieval-Augmented Generation (RAG) model)",
+                        pricing: "免費版 / Perplexity Pro ($20/月 或 年繳約 $200/年) (Free / Perplexity Pro ($20/month or approx. $200/year annually))",
+                        freeTier: "提供一定數量的免費查詢和基本功能 (Offers a certain number of free queries and basic features)",
+                        country: "美國 (USA) (Perplexity AI)",
+                        functions: "AI 搜尋引擎 (對話式答案引擎), 即時資訊檢索, 來源透明 (提供引用連結), 多輪對話, 重點關注 (限制搜尋範圍), 圖片/影片嵌入, 語音輸入, 圖像生成 (整合 DALL-E 3) (AI search engine (conversational answer engine), real-time information retrieval, source transparency (provides citations), multi-turn dialogue, focus (limits search scope), image/video embedding, voice input, image generation (integrates DALL-E 3))",
+                        downloadLink: "https://www.perplexity.ai/",
+                        logoUrl: "./images/perplexity_logo.png"
+                    },
+                    {
+                        name: "Midjourney",
+                        model: "專有模型 (Proprietary Model), Transformer 和 Diffusion Models, CLIP-guided diffusion 技術 (Transformer and Diffusion Models, CLIP-guided diffusion technology)",
+                        pricing: "Basic Plan ($10/月 或 $96/年) / Standard Plan ($30/月 或 $288/年) / Pro Plan ($60/月 或 $576/年) / Mega Plan ($120/月 或 $1152/年) (Basic Plan ($10/month or $96/year) / Standard Plan ($30/month or $288/year) / Pro Plan ($60/month or $576/year) / Mega Plan ($120/month or $1152/year))",
+                        freeTier: "無免費試用，但有不同方案的快速GPU時間額度 (No free trial, but different plans offer varying fast GPU time allocations)",
+                        country: "美國 (USA) (Midjourney, Inc.，由 David Holz 領導)",
+                        functions: "高品質圖像生成 (根據文字描述), Discord 機器人操作, 圖像提示與混合, 多樣化風格控制 (--stylize 參數), 圖像編輯與變化 (Upscale, Vary, Zoom Out), 角色參考 (Character Reference), 風格參考 (Style Reference) (High-quality image generation (from text descriptions), Discord bot operation, image prompting and blending, diverse style control (--stylize parameter), image editing and variations (Upscale, Vary, Zoom Out), Character Reference, Style Reference)",
+                        downloadLink: "https://www.midjourney.com/",
+                        logoUrl: "./images/midjourney_logo.png"
+                    },
+                    {
+                        name: "Imagen 3 (Google)",
+                        model: "Imagen 3 (Google 開發的最新一代文字轉圖像生成模型，基於 Diffusion Model 技術) (Google's latest text-to-image generative model, based on Diffusion Model technology)",
+                        pricing: "付費版 (Paid) (主要透過 Google Cloud 的 API 服務計費，按圖像生成次數或運算資源消耗) (Mainly billed via Google Cloud API services, based on image generation count or compute resource usage)",
+                        freeTier: "透過Google Cloud平台提供部分試用；個人用戶可透過 Google Gemini Pro 或更高級訂閱方案獲得生成能力 (Some trials available via Google Cloud Platform; individual users can access generation via Google Gemini Pro or higher subscriptions)",
+                        country: "美國 (USA) (Google AI)",
+                        functions: "先進圖像生成、文字轉圖像 (Advanced image generation, text-to-image)",
+                        downloadLink: "https://cloud.google.com/ai-platform/training/docs/imagen/overview",
+                        logoUrl: "./images/imagen_3_logo.png"
+                    },
+                    {
+                        name: "Stable Diffusion",
+                        model: "開源文字轉圖像 Diffusion Model (SD 1.5, SDXL 等多個版本) (Open-source text-to-image Diffusion Model (SD 1.5, SDXL, etc.))",
+                        pricing: "免費使用 (可本地部署) / 雲服務/API 費用 (如 DreamStudio 按點數收費) (Free to use (local deployment) / Cloud service/API fees (e.g., DreamStudio billed by credits))",
+                        freeTier: "可下載模型權重並在本地免費運行；DreamStudio 提供免費點數 (Can download model weights and run locally for free; DreamStudio offers free credits)",
+                        country: "德國 (Germany) (主要由 Stability AI 開發，但為全球開源社群)",
+                        functions: "文字轉圖像、圖像轉圖像、藝術動畫、客製化生成 (Text-to-image, image-to-image, artistic animation, custom generation)",
+                        downloadLink: "https://stability.ai/stable-diffusion",
+                        logoUrl: "./images/stable_diffusion_logo.png"
+                    },
+                    {
+                        name: "Leonardo AI",
+                        model: "多種微調模型 (如 Leonardo Phoenix, PhotoReal, Leonardo Diffusion XL 等)",
+                        pricing: "免費版 / Apprentice Plan ($10/月) / Artisan Plan ($24/月) / Maestro Plan ($48/月) (Free / Apprentice Plan ($10/month) / Artisan Plan ($24/month) / Maestro Plan ($48/month))",
+                        freeTier: "提供每日一定數量的免費 Token (Offers a certain number of free tokens daily)",
+                        country: "未知 (Unknown) (Leonardo AI)",
+                        functions: "AI圖像生成、圖像編輯、3D紋理生成、模型訓練、圖像轉影片 (AI image generation, image editing, 3D texture generation, model training, image-to-video)",
+                        downloadLink: "https://leonardo.ai/",
+                        logoUrl: "./images/leonardo_ai_logo.png"
+                    },
+                    {
+                        name: "Tensor Art",
+                        model: "基於開源 Stable Diffusion 模型及其社群微調模型 (LoRA, Checkpoint) (Based on open-source Stable Diffusion models and community fine-tuned models (LoRA, Checkpoint))",
+                        pricing: "免費版 / 付費方案 (訂閱制或點數制，每月約 $10 美元起) (Free / Paid plans (subscription or credit-based, from approx. $10/month))",
+                        freeTier: "每日一定數量的免費計算時間或生成次數 (A certain number of free compute time or generations daily)",
+                        country: "未知 (Unknown) (Tensor Art)",
+                        functions: "基於雲端的圖像生成 (無需本地硬體), 豐富的模型庫 (社群上傳模型), 圖像到圖像 (Image-to-image), ControlNet 支援 (精確控制構圖), 用戶友善介面, 社群互動 (Cloud-based image generation (no local hardware needed), rich model library (community-uploaded models), image-to-image, ControlNet support (precise composition control), user-friendly interface, community interaction)",
+                        downloadLink: "https://tensor.art/",
+                        logoUrl: "./images/tensor_art_logo.png"
+                    }
+                ]
+            },
+            "AI 語音生成": {
+                icon: "🎤", // 麥克風圖示 (Emoji)
+                color: "bg-purple-600", // 類別顏色 (Category color)
+                software: [
+                    {
+                        name: "Elevenlabs",
+                        model: "自研深度學習語音模型 (Proprietary Deep Learning Voice Models)",
+                        pricing: "Free (免費版) / Starter ($5/月) / Creator ($22/月) / Independent Publisher ($99/月) / Growing Business ($330/月) / Enterprise (自定義價格) (Free / Starter ($5/month) / Creator ($22/month) / Independent Publisher ($99/month) / Growing Business ($330/month) / Enterprise (custom pricing))",
+                        freeTier: "每月提供約10,000字元，可創建3個自定義語音，不可用於商業 (Approx. 10,000 characters per month, 3 custom voices, non-commercial use)",
+                        country: "波蘭 (Poland) (ElevenLabs)",
+                        functions: "文字轉語音 (TTS) (高度擬真、情感豐富、語氣自然), 語音克隆 (精確捕捉情感), AI語音生成 (調整年齡、性別、口音), 語音轉語音 (Voice-to-Voice), 多語言支持 (29種語言), 語音編輯 (Text-to-Speech (TTS) (highly realistic, emotional, natural tone), Voice Cloning (captures emotional emotional nuances), AI Voice Generation (adjust age, gender, accent), Voice-to-Voice, Multi-language support (29 languages), Voice Editing)",
+                        downloadLink: "https://elevenlabs.io/",
+                        logoUrl: "./images/elevenlabs_logo.png"
+                    },
+                    {
+                        name: "Fish Audio",
+                        model: "專有音樂模型 (Proprietary Music Models), Fish Speech 1.6",
+                        pricing: "免費版 / 高級版 ($9.99/月) / 專業版 ($99.99/月, 即將推出) / 按需付費 API (Free / Premium ($9.99/month) / Pro ($99.99/month, coming soon) / Pay-as-you-go API)",
+                        freeTier: "每月有限的文字轉語音字數，可生成基本語音 (Limited text-to-speech characters per month, can_generate basic audio)",
+                        country: "未知 (Unknown)",
+                        functions: "高質量語音合成、語音克隆、多語言支持、AI音樂生成、音效創作 (High-quality voice synthesis, voice cloning, multi-language support, AI music generation, sound effect creation)",
+                        downloadLink: "https://fish.audio/",
+                        logoUrl: "./images/fish_audio_logo.png"
+                    },
+                    {
+                        name: "Minimax Audio", // 已修改名稱
+                        model: "Speech-02 (核心模型)",
+                        pricing: "免費版 / 付費版 (Free / Paid)",
+                        freeTier: "每月10,000點免費積分，可用於文字轉語音、聲音克隆和語音隔離 (10,000 free credits per month for text-to-speech, voice cloning, and voice isolation)",
+                        country: "中國 (China)",
+                        functions: "高質量語音合成、聲音克隆、多語言支援 (包含廣東話)、長文本處理、語音隔離 (High-quality voice synthesis, voice cloning, multi-language support (including Cantonese), long-text processing, voice isolation)",
+                        downloadLink: "https://www.minimax.io/audio", // 已修改連結
+                        logoUrl: "./images/minimax_audio_logo.png"
+                    }
+                ]
+            },
+            "AI 音樂生成": {
+                icon: "🎶", // 音樂圖示 (Emoji)
+                color: "bg-red-600", // 類別顏色 (Category color)
+                software: [
+                    {
+                        name: "Suno",
+                        model: "v3.5, v4, v4.5 (專有模型)",
+                        pricing: "免費版 / Plus ($10/月) / Pro ($30/月)",
+                        freeTier: "每天50點數，可生成約10首歌曲，不支援商業用途 (50 credits daily, approx. 10 songs, no commercial use)",
+                        country: "美國 (USA)",
+                        functions: "文字轉歌曲、歌詞創作、多語言音樂生成、音樂編輯、音軌分離 (Text-to-song, lyric creation, multi-language music generation, music editing, stem extraction)",
+                        downloadLink: "https://suno.com/",
+                        logoUrl: "./images/suno_logo.png"
+                    },
+                    {
+                        name: "Mureka",
+                        model: "整合多種主流 AI 模型 (OpenAI GPT 系列, Anthropic Claude 系列, Midjourney, Stability AI, Google AI 模型, RunwayML, ElevenLabs) (Integrates multiple mainstream AI models (OpenAI GPT series, Anthropic Claude series, Midjourney, Stability AI, Google AI models, RunwayML, ElevenLabs))",
+                        pricing: "免費試用或基本方案 / 付費訂閱方案 (點數制或分級訂閱) (Free trial or basic plan / Paid subscription plans (credit-based or tiered))",
+                        freeTier: "通常提供有限的免費點數或使用次數 (Usually offers limited free credits or usage counts)",
+                        country: "香港 (Hong Kong) (Animoca Brands 旗下的 Mocaverse 團隊和 GameFi 孵化器 Animoca Ventures 共同合作開發)",
+                        functions: "多模型整合, 一站式創作體驗 (圖像生成、文本生成、影片生成與編輯、語音生成), 用戶友善介面, Web3 整合 (可能透過 NFT 進行版權管理或作品交易) (Multi-model integration, one-stop creation experience (image generation, text generation, video generation and editing, voice generation), user-friendly interface, Web3 integration (possibly for copyright management or artwork trading via NFT))",
+                        downloadLink: "https://apps.apple.com/mo/app/mureka-ai-%E6%AD%8C%E6%9B%B2%E7%94%9F%E6%88%90/id6677033144", // 下載連結 (iOS App Store link)
+                        logoUrl: "./images/mureka_logo.png"
+                    },
+                    {
+                        name: "Riffusion",
+                        model: "基於修改過的 Stable Diffusion 模型 (將音訊資料轉換為頻譜圖，再利用圖像生成模型操作) (Based on modified Stable Diffusion model (converts audio to spectrograms, then uses image generation models))",
+                        pricing: "免費 (開源專案) / 線上演示平台可能有限制或需付費 (Free (open-source project) / Online demo platform may have limits or require payment)",
+                        freeTier: "開源模型和程式碼免費提供，可本地運行 (Open-source model and code is free, can be run locally)",
+                        country: "美國 (USA) (由 Google 的 Seth Forsgren 和 Hayk Martiros 共同創建)",
+                        functions: "文字轉音樂 (Text-to-Music) (根據文字提示生成音樂或音效), 即時生成, 風格控制 (樂器、情緒), 圖像化表示 (頻譜圖視覺化) (Text-to-Music (generates music or sound effects from text prompts), real-time generation, style control (instruments, mood), visual representation (spectrogram visualization))",
+                        downloadLink: "https://www.riffusion.com/",
+                        logoUrl: "./images/riffusion_logo.png"
+                    }
+                ]
+            },
+            "AI 影像生成": {
+                icon: "🎬", // 影片圖示 (Emoji)
+                color: "bg-yellow-600", // 類別顏色 (Category color)
+                software: [
+                    {
+                        name: "RunwayML",
+                        model: "專有生成式 AI 模型 (Gen-1, Gen-2) (Proprietary Generative AI Models (Gen-1, Gen-2))",
+                        pricing: "Free (免費版) / Standard ($15/月) / Pro ($35/月) / Unlimited ($95/月) / Enterprise (自定義價格) (Free / Standard ($15/month) / Pro ($35/month) / Unlimited ($95/month) / Enterprise (custom pricing))",
+                        freeTier: "每月提供125積分，生成短影片和圖片，有浮水印 (125 credits per month, generates short videos and images with watermark)",
+                        country: "美國 (USA) (RunwayML)",
+                        functions: "文字轉影片 (Text-to-Video) (Gen-2), 圖像轉影片 (Image-to-Image) (Gen-2), 影片轉影片 (Video-to-Video) (Gen-1), Inpainting & Outpainting (智慧修復/擴展), 超過30種AI魔法工具 (背景移除、動作捕捉、慢動作、圖像生成、文本轉圖像), 即時協作 (Text-to-Video (Gen-2), Image-to-Image, video editing (adjust aspect ratio, extend duration, change style), character consistency, easy operation (Discord bot))",
+                        downloadLink: "https://runwayml.com/",
+                        logoUrl: "./images/runwayml_logo.png"
+                    },
+                    {
+                        name: "Pika",
+                        model: "自研影片生成模型 (Self-developed Video Generation Model)",
+                        pricing: "免費版 / Pika Basic ($10/月) / Pika Pro ($60/月) / Pika Max ($120/月) (Free / Pika Basic ($10/month) / Pika Pro ($60/month) / Pika Max ($120/month))",
+                        freeTier: "每日一定數量的免費積分，可生成短影片 (A certain number of free credits daily for short videos)",
+                        country: "美國 (USA) (Pika Labs)",
+                        functions: "文字轉影片 (Text-to-Video), 圖像轉影片 (Image-to-Image), 影片編輯 (調整長寬比、增加時長、改變風格), 角色一致性, 簡易操作 (Discord 機器人) (Text-to-Video, Image-to-Image, video editing (adjust aspect ratio, extend duration, change style), character consistency, easy operation (Discord bot))",
+                        downloadLink: "https://pika.art/",
+                        logoUrl: "./images/pika_logo.png"
+                    },
+                    {
+                        name: "Hailuo",
+                        model: "MiniMax 自研萬億參數大模型 ABAB 系列 (MiniMax self-developed trillion-parameter large model ABAB series)",
+                        pricing: "免費版 / 付費版 (Free / Paid)",
+                        freeTier: "每日免費積分，可用於生成一定數量的影片或圖片，可能帶有浮水印 (Daily free credits for generating a certain number of videos or images, possibly with watermarks)",
+                        country: "中國 (China) (MiniMax 旗下多模態 AI 創作平台)",
+                        functions: "文字生成影片 (Text-to-Video), 圖像生成影片 (Image-to-Image), 主體參考 (Subject Reference), 導演模式 (Director Mode), 智慧聊天功能, 聲音複製 (Text-to-Video, Image-to-Image, Subject Reference, Director Mode, Smart Chat, Voice Cloning)",
+                        downloadLink: "https://www.hailuo.ai/",
+                        logoUrl: "./images/hailuo_logo.png"
+                    },
+                    {
+                        name: "AutoReels",
+                        model: "可能整合現有 AI 影片生成模型或模板化編輯技術 (May integrate existing AI video generation models or templated editing technology)",
+                        pricing: "取決於其背後所屬的平台，可能會有免費試用和月費 (Depends on the underlying platform, may have free trial and monthly fees)",
+                        freeTier: "可能提供免費試用 (May offer free trial)",
+                        country: "未知 (Unknown)",
+                        functions: "自動剪輯 (從長影片或多個片段), 背景音樂添加, 字幕生成, 模板套用, 適合社群媒體格式 (Instagram Reels, TikTok, YouTube Shorts) (Automatic editing (from long videos or multiple clips), background music addition, subtitle generation, template application, suitable for social media formats (Instagram Reels, TikTok, YouTube Shorts))",
+                        downloadLink: "https://www.autoreels.com/", // General placeholder
+                        logoUrl: "./images/autoreels_logo.png"
+                    },
+                    {
+                        name: "Invideo",
+                        model: "整合多個大型語言模型 (LLMs) 和文字轉影片 (Text-to-Video) 模型 (Integrates multiple Large Language Models (LLMs) and Text-to-Video models)",
+                        pricing: "Free (免費版) / Plus Plan ($25/月 或 年繳約 $20/月) / Max Plan ($60/月 或 年繳約 $48/月) (Free / Plus Plan ($25/month or approx. $20/month annually) / Max Plan ($60/month or approx. $48/month annually))",
+                        freeTier: "提供無限 AI 生成影片，但影片會有 InVideo 浮水印，每月出口 40 分鐘時長 (Unlimited AI video generation, but videos have InVideo watermark, 40 minutes export per month)",
+                        country: "印度 (India) (InVideo)",
+                        functions: "文字轉影片 (從腳本、文章自動生成影片), 影片剪輯 (移除靜音、重複字詞), 影片摘要, 自動字幕, 品牌化 (標誌、顏色、字體), 海量素材庫 (Text-to-video (auto-generates script, voiceover, media assets, music, subtitles), command editing (natural language video modification), AI script generation, AI voiceover generation, massive asset library, one-click publishing)",
+                        downloadLink: "https://invideo.io/",
+                        logoUrl: "./images/invideo_logo.png"
+                    },
+                    {
+                        name: "Hunyuan",
+                        model: "騰訊混元大模型 (Tencent Hunyuan Large Model) (多模態、多任務大模型系列，包含文本模型、圖像生成模型 Hunyuan DiT、視訊生成模型) (Tencent Hunyuan Large Model (multimodal, multi-task large model series, including text models, image generation model Hunyuan DiT, video generation models))",
+                        pricing: "主要面向企業客戶和開發者，通過騰訊雲的 API 服務提供，費用按 Token 使用量計費 (Mainly for enterprise clients and developers, provided via Tencent Cloud API services, billed per Token usage)",
+                        freeTier: "未知 (Unknown)",
+                        country: "中國 (China) (騰訊 Tencent)",
+                        functions: "對話式 AI, 文本生成, 程式碼生成, 圖像生成, 視訊生成 (文字或圖片轉影片), 多模態理解, 企業級應用 (整合騰訊自身產品生態和企業客戶) (Conversational AI, text generation, code generation, image generation, video generation (text or image to video), multimodal understanding, enterprise applications (integrates with Tencent's own product ecosystem and enterprise clients))",
+                        downloadLink: "https://hunyuan.tencent.com/",
+                        logoUrl: "./images/hunyuan_logo.png"
+                    },
+                    {
+                        name: "Google Veo",
+                        model: "Google 開發的影片生成模型 (基於生成式 AI 和 Diffusion Model) (Google's video generation model (based on generative AI and Diffusion Model))",
+                        pricing: "透過 Google Gemini 付費訂閱方案提供 (Google AI Pro, Google AI Ultra) (Provided via Google Gemini paid subscription plans (Google AI Pro, Google AI Ultra))",
+                        freeTier: "未知 (Unknown)",
+                        country: "美國 (USA) (Google AI)",
+                        functions: "文字轉影片 (Text-to-Video) (高品質影片片段), 圖像轉影片 (Image-to-Image), 風格控制 (影片風格、視覺效果、攝影機運鏡), 多樣化場景和角色 (Text-to-Video (high-quality video clips), Image-to-Image, style control (video style, visual effects, camera movements), diverse scenes and characters)",
+                        downloadLink: "https://deepmind.google/technologies/veo/",
+                        logoUrl: "./images/google_veo_logo.png"
+                    },
+                    {
+                        name: "Sora",
+                        model: "專有文字轉影片 (Text-to-Video) 模型 (Proprietary Text-to-Video Model)",
+                        pricing: "未公開發布 (Not publicly released)",
+                        freeTier: "目前僅限研究人員和藝術家使用 (Currently limited to researchers and artists)",
+                        country: "美國 (USA) (OpenAI)",
+                        functions: "高品質長影片生成 (高達1080p, 最長1分鐘), 複雜場景理解, 多角度與鏡頭一致性, 模擬物理世界, 影片風格化 (High-quality long video generation (up to 1080p, up to 1 minute), complex scene understanding, multi-angle and camera consistency, physical world simulation, video stylization)",
+                        downloadLink: "https://openai.com/sora",
+                        logoUrl: "./images/sora_logo.png"
+                    },
+                    {
+                        name: "Pictory",
+                        model: "整合多種 AI 技術 (文字轉語音、影片智慧剪輯、內容摘要), 可能利用第三方 LLMs 和自己的專有演算法 (Integrates various AI technologies (text-to-speech, smart video editing, content summarization), may use third-party LLMs and proprietary algorithms)",
+                        pricing: "Free Trial (免費試用) / Standard ($23/月 或 年繳約 $19/月) / Premium ($47/月 或 年繳約 $39/月) / Teams ($119/月 或 年繳約 $99/月) (Free Trial / Standard ($23/month or approx. $19/month annually) / Premium ($47/month or approx. $39/month annually) / Teams ($119/month or approx. $99/month annually))",
+                        freeTier: "提供有限次數的影片生成，有浮水印 (Offers limited video generations with watermark)",
+                        country: "美國 (USA) (Pictory AI)",
+                        functions: "文字轉影片 (從腳本、文章自動生成影片), 影片剪輯 (移除靜音、重複字詞), 影片摘要, 自動字幕, 品牌化 (標誌、顏色、字體), 海量素材庫 (Text-to-video (auto-generates script, voiceover, media assets, music, subtitles), video editing (removes silent parts, repeated words), video summarization, auto-subtitles, branding (logo, colors, fonts), massive asset library)",
+                        downloadLink: "https://pictory.ai/",
+                        logoUrl: "./images/pictory_logo.png"
+                    }
+                ]
+            },
+            "影音對嘴AI": {
+                icon: "⚙️", // 工作流程圖示 (Emoji)
+                color: "bg-orange-600", // 類別顏色 (Category color)
+                software: [
+                    {
+                        name: "Hedra",
+                        model: "Character-3 (核心模型), 整合 Stable Diffusion 等 (Character-3 (core model), integrates Stable Diffusion, etc.)",
+                        pricing: "免費版 / 付費版 (Free / Paid)",
+                        freeTier: "每月300點，生成速度較慢，無商業用途 (300 credits per month, slower generations, no commercial use)",
+                        country: "未知 (Unknown)", // 根據搜尋結果，未明確指出國家 (Country unknown based on search results)
+                        functions: "生成富有表現力、會說話和唱歌的AI人物影片，文字轉影片，語音克隆，圖像轉影片 (Generates expressive, talking and singing AI character characters, text-to-video, voice cloning, image-to-video)",
+                        downloadLink: "https://www.hedra.com/",
+                        logoUrl: "./images/hedra_logo.png"
+                    },
+                    {
+                        name: "HeyGen",
+                        model: "專有模型 (Proprietary Models)",
+                        pricing: "免費版 / 付費版 (Free / Paid)",
+                        freeTier: "每個新帳戶免費獲得一個積分，可製作長達一分鐘的影片 (Each new account gets one free credit, can create up至 one-minute video)",
+                        country: "未知 (Unknown)", // 根據搜尋結果，未明確指出國家 (Country unknown based on search results)
+                        functions: "AI人物影片生成、文字轉語音、AI數位人、多語言支援、自動翻譯、簡報轉影片 (AI avatar video generation, text-to-speech, AI digital human, multi-language support, automatic translation, presentation to video)",
+                        downloadLink: "https://www.heygen.com/",
+                        logoUrl: "./images/heygen_logo.png"
+                    },
+                    {
+                        name: "Kling",
+                        model: "專有模型 (快手AI團隊開發), 採用類似Sora框架, 即夢影片模型 3.0 (Developed by Kuaishou AI team, similar to Sora framework, Dreamina Video Model 3.0)",
+                        pricing: "免費版 / 付費版 (Standard/Pro/Premier 會員) (Free / Paid (Standard/Pro/Premier membership))",
+                        freeTier: "每日登入提供免費點數 (例如每天60-66點)，可用於生成較短、畫質較低的視訊，可能帶浮水印 (Daily login provides free credits (e.g., 60-66 points/day), for shorter, lower-quality videos, possibly with watermark)",
+                        country: "中國 (China)",
+                        functions: "高解析度視訊生成 (1080p), 長視訊支援 (最長2分鐘, 30fps), 自由寬高比, 概念組合與想像力, 3D時空注意力機制 (物理模擬), 多模態輸入 (文字轉影片、圖片轉影片、多圖參考), 豐富影片編輯工具 (AI去背、變聲器、音訊降噪、自動馬賽克、畫質提升、文字轉語音), 導演模式 (相機運鏡、幀率、邊緣/關鍵點/深度控制), 中文語境優化 (High-resolution video generation (1080p), long video support (up to 2 mins, 30fps), free aspect ratio, concept combination and imagination, 3D spatiotemporal attention mechanism (physical simulation), multimodal input (text-to-video, image-to-video, multi-image reference), rich video editing tools (AI background removal, voice changer, audio denoising, auto mosaic, quality enhancement, text-to-speech), director mode (camera movement, frame rate, edge/keypoint/depth control), Chinese context optimization)",
+                        downloadLink: "https://kling.kuaishou.com/",
+                        logoUrl: "./images/kling_logo.png"
+                    },
+                    {
+                        name: "即夢 AI",
+                        model: "專有模型 (Proprietary Model), 即夢影片模型 3.0 (Dreamina Video Model 3.0), 考慮整合 DeepSeek 等 (Considering DeepSeek integration, etc.)",
+                        pricing: "免費版 / 付費版 (單月/連續包月/連續包年) (Free / Paid (monthly/recurring monthly/recurring annual))",
+                        freeTier: "每日贈送60積分 (生成四張圖消耗1積分，生成影片每次3積分) (60 credits daily (4 images cost 1 credit, video generation costs 3 credits))",
+                        country: "中國 (China)",
+                        functions: "高品質圖像和影片生成 (文生圖、圖生圖、文字轉影片、圖片轉影片), 智慧畫布 (多圖層編輯、局部重繪、圖像消除、智慧擴圖、AI 拼圖), 數字人 (AI 虛擬人對口型影片), 主體參考, 中文創作優化 (High-quality image and video generation (text-to-image, image-to-image, text-to-video, image-to-video), Smart Canvas (multi-layer editing, inpainting, object removal, smart expansion, AI collage), Digital Human (AI virtual human lip-sync videos), Subject Reference, Chinese content optimization)",
+                        downloadLink: "https://jimeng.jianying.com/ai-tool/home",
+                        logoUrl: "./images/jimeng_ai_logo.png"
+                    }
+                ]
+            },
+            "AI 生產力": {
+                icon: "💡", // 燈泡圖示 (Emoji)
+                color: "bg-indigo-600", // 類別顏色 (Category color)
+                software: [
+                    {
+                        name: "Readdy", // 新增 Readdy 軟體 (Added Readdy software)
+                        model: "大型語言模型 (LLMs) 和智慧排程演算法 (Smart Scheduling Algorithms)",
+                        pricing: "基礎版 ($9.99/月) / 專業版 ($19.99/月) (Basic ($9.99/month) / Pro ($19.99/month))",
+                        freeTier: "7 天免費試用 (7-Day Free Trial)",
+                        country: "美國 (USA)",
+                        functions: "智慧任務管理 (AI 驅動任務建立、任務優先級排序), 智慧排程演算法 (自動排程、最佳時間建議), 會議排程優化 (AI 輔助會議安排、自動生成會議摘要和待辦事項), 自動化提醒與通知 (即時提醒、智慧通知), 跨平台同步 (多設備同步、與現有工具整合), AI 總結與洞察 (文件和內容摘要、生產力分析) (Smart Task Management (AI-driven task creation, task prioritization), Smart Scheduling Algorithms (auto-scheduling, optimal time suggestions), Optimized Meeting Scheduling (AI-assisted meeting arrangement, auto-generated meeting summaries and action items), Automated Reminders & Notifications (real-time reminders, smart notifications), Cross-Platform Synchronization (multi-device sync, integration with existing tools), AI Summaries & Insights (document and content summaries, productivity analysis)",
+                        downloadLink: "https://www.readdy.ai/",
+                        logoUrl: "./images/readdy_logo.png"
+                    },
+                    {
+                        name: "Gamma",
+                        model: "整合大型語言模型 (LLMs) 和視覺設計模型 (Integrates Large Language Models (LLMs) and visual design models)",
+                        pricing: "Free (免費版) / Plus ($10/月 或 年繳約 $8/月) / Pro ($20/月 或 年繳約 $15/月) (Free / Plus ($10/month or approx. $8/month annually) / Pro ($20/month or approx. $15/month annually))",
+                        country: "美國 (USA) (Gamma)",
+                        functions: "AI簡報生成 (根據文字主題或大綱), 網頁和文檔生成 (互動性), 所見即所得編輯, 智慧模板, 即時互動, 智慧寫作輔助 (AI-generated presentations (from text topic or outline), web and document generation (interactive), WYSIWYG editing, smart templates, real-time interaction, smart writing assistance)",
+                        downloadLink: "https://gamma.app/",
+                        logoUrl: "./images/gamma_logo.png"
+                    },
+                    {
+                        name: "Beautiful",
+                        model: "整合 AI 和智慧設計原則，自動應用設計規則和美學標準 (Integrates AI and smart design principles, automatically applies design rules and aesthetic standards)",
+                        pricing: "Basic (基本版，免費試用或部分限制功能) / Pro ($12/月 或 年繳約 $120/年) / Team ($24/用戶/月 或 年繳約 $240/用戶/年) (Basic (free trial or limited features) / Pro ($12/month or approx. $120/year) / Team ($24/user/month or approx. $240/user/year))",
+                        freeTier: "提供免費試用或部分限制功能 (Offers free trial or limited features)",
+                        country: "美國 (USA) (Beautiful.ai)",
+                        functions: "智慧簡報生成 (自動選擇佈局、圖示、圖片), AI寫作輔助, 智慧模板, 一鍵美化 (自動調整顏色、字體、排版), 品牌指南 (設置品牌顏色、字體、標誌), 協作功能 (Smart presentation generation (auto-selects layout, icons, images), AI writing assistance, smart templates, one-click beautification (auto-adjusts colors, fonts, layout), brand guidelines (sets brand colors, fonts, logos), collaboration features)",
+                        downloadLink: "https://www.beautiful.ai/",
+                        logoUrl: "./images/beautiful_logo.png"
+                    },
+                    {
+                        name: "Felo",
+                        model: "自研語音 AI 模型和大型語言模型 (LLMs) (Self-developed Voice AI models and Large Language Models (LLMs))",
+                        pricing: "免費試用 / 付費方案 (Standard Plan 約 $5.99/月, Pro Plan 約 $14.99/月) (Free trial / Paid plans (Standard Plan approx. $5.99/month, Pro Plan approx. $14.99/month))",
+                        freeTier: "提供一定時長的免費語音轉文字或翻譯服務 (Offers limited free speech-to-text or translation services)",
+                        country: "中國 (China) (Felo.ai)",
+                        functions: "即時語音翻譯 (多語言), 語音轉文字 (Speech-to-Text) (高精度、多語言), AI會議助理 (會議記錄、總結), 同聲傳譯, 字幕生成 (多語言), 多語言學習輔助 (Real-time voice translation (multi-language), Speech-to-Text (high-accuracy, multi-language), AI meeting assistant (meeting minutes, summaries), simultaneous interpretation, subtitle generation (multi-language), multi-language learning assistance)",
+                        downloadLink: "https://felo.me/",
+                        logoUrl: "./images/felo_logo.png"
+                    },
+                    {
+                        name: "豆包 AI",
+                        model: "字節跳動自研雲雀大模型系列 (Doubao Pro, 多模態文生圖、文生影片模型) (ByteDance's self-developed Volcano Engine large model series (Doubao Pro, multimodal text-to-image, text-to-video models))",
+                        pricing: "免費版 (Free)",
+                        freeTier: "核心功能目前免費提供給中國用戶 (Core features currently free for Chinese users)",
+                        country: "中國 (China) (字節跳動 ByteDance)",
+                        functions: "對話式 AI 聊天, 文本創作 (文案、郵件、劇本、程式碼), 圖像生成, 語音對話, 角色扮演, 插件能力 (搜尋、翻譯、行程規劃), 內容創作者工具 (Conversational AI chat, text creation (copywriting, emails, scripts, code), image generation, voice conversation, role-playing, plugin capabilities (search, translation, itinerary planning), content creator tools)",
+                        downloadLink: "https://www.doubao.com/",
+                        logoUrl: "./images/doubao_ai_logo.png"
+                    },
+                    {
+                        name: "Perplexity",
+                        model: "整合多種頂尖模型 (OpenAI GPT 系列, Anthropic Claude 系列), 自研檢索增強生成 (RAG) 模型 (Integrates multiple top models (OpenAI GPT series, Anthropic Claude series), self-developed Retrieval-Augmented Generation (RAG) model)",
+                        pricing: "免費版 / Perplexity Pro ($20/月 或 年繳約 $200/年) (Free / Perplexity Pro ($20/month or approx. $200/year annually))",
+                        freeTier: "提供一定數量的免費查詢和基本功能 (Offers a certain number of free queries and basic features)",
+                        country: "美國 (USA) (Perplexity AI)",
+                        functions: "AI 搜尋引擎 (對話式答案引擎), 即時資訊檢索, 來源透明 (提供引用連結), 多輪對話, 重點關注 (限制搜尋範圍), 圖片/影片嵌入, 語音輸入, 圖像生成 (整合 DALL-E 3) (AI search engine (conversational answer engine), real-time information retrieval, source transparency (provides citations), multi-turn dialogue, focus (limits search scope), image/video embedding, voice input, image generation (integrates DALL-E 3))",
+                        downloadLink: "https://www.perplexity.ai/",
+                        logoUrl: "./images/perplexity_logo.png"
+                    },
+                    {
+                        name: "NotebookLM",
+                        model: "整合 Google 最新的大型語言模型 (LLMs)，例如 Gemini 系列模型 (Integrates Google's latest Large Language Models (LLMs), e.g., Gemini series models)",
+                        pricing: "免費 (Free)",
+                        freeTier: "目前處於公開測試階段，免費提供給用戶使用 (Currently in public beta, free for users)",
+                        country: "美國 (USA) (Google AI (Google Labs))",
+                        functions: "基於來源的 AI 助手 (上傳筆記、文檔、PDF、Google Docs、網站連結作為資料來源), 自動摘要與重點提取, 主題分析與聯繫, 生成式筆記, 多格式支援 (Source-based AI assistant (uploads notes, documents, PDFs, Google Docs, web links as sources), automatic summarization and key phrase extraction, topic analysis and connections, generative notes, multi-format support)",
+                        downloadLink: "https://notebooklm.google/",
+                        logoUrl: "./images/notebooklm_logo.png"
+                    },
+                    {
+                        name: "POE",
+                        model: "聚合平台，整合多個大型語言模型 (LLMs)，包括 OpenAI 的 GPT 系列, Anthropic 的 Claude 系列, Google 的 Gemini Pro, Meta 的 Llama 系列, Mistral AI 的模型等 (Aggregation platform, integrates multiple Large Language Models (LLMs) from OpenAI GPT series, Anthropic Claude series, Google Gemini Pro, Meta Llama series, Mistral AI models, etc.)",
+                        pricing: "免費版 / POE Pro ($19.99/月) (Free / POE Pro ($19.99/month))",
+                        freeTier: "提供每日一定數量的免費模型使用次數 (不同模型次數不同) (Offers a certain number of free model uses daily (varied by model))",
+                        country: "美國 (USA) (Quora)",
+                        functions: "一站式 AI 聊天 (切換不同 AI 模型), 模型比較, 自定義機器人 (基於現有模型), 開放式探索 (One-stop AI chat (switch between AI models), model comparison, custom bots (based on existing models), open exploration)",
+                        downloadLink: "https://poe.com/",
+                        logoUrl: "./images/poe_logo.png"
+                    },
+                    {
+                        name: "MeetGeek",
+                        model: "整合語音辨識 (Speech-to-Text) 模型和大型語言模型 (LLMs) (Integrates Speech-to-Text models and Large Language Models (LLMs))",
+                        pricing: "Free (免費版) / Pro ($19/月 或 年繳約 $15/月) / Business ($49/月 或 年繳約 $39/月) / Enterprise (自定義價格) (Free / Pro ($19/month or approx. $15/month annually) / Business ($49/month or approx. $39/month annually) / Enterprise (custom pricing))",
+                        freeTier: "每月記錄3小時，基本摘要，有浮水印 (3 hours of recording per month, basic summaries, with watermark)",
+                        country: "羅馬尼亞 (Romania) (MeetGeek)",
+                        functions: "AI 會議記錄 (自動加入線上會議、錄音、轉錄), 智慧會議摘要 (行動項目、關鍵決策點), 與會者情緒分析, 影片精華, 整合多平台 (Slack, Notion, CRM) (AI meeting minutes (auto-joins online meetings, records, transcribes), smart meeting summaries (action items, key decisions), attendee sentiment analysis, video highlights, multi-platform integration (Slack, Notion, CRM))",
+                        downloadLink: "https://meetgeek.ai/",
+                        logoUrl: "./images/meetgeek_logo.png"
+                    },
+                    {
+                        name: "Fathom",
+                        model: "整合語音辨識技術和大型語言模型 (LLMs) (Integrates speech recognition technology and Large Language Models (LLMs))",
+                        pricing: "Free (免費版) / Team ($32/用戶/月 或 年繳約 $24/用戶/月) / Enterprise (自定義價格) (Free / Team ($32/user/month or approx. $24/user/month annually) / Enterprise (custom pricing))",
+                        freeTier: "功能齊全，但適用於個人或非商業用途 (Full-featured, but for personal or non-commercial use)",
+                        country: "美國 (USA) (Fathom)",
+                        functions: "AI 會議記錄 (自動錄製、轉錄、標記), 智慧會議摘要 (行動項目、關鍵決策點、高光時刻), 重點標記 (一鍵標記重要時刻), 可分享摘要, CRM 整合 (Salesforce, HubSpot) (AI meeting minutes (auto-records, transcribes, tags), smart meeting summaries (action items, key decisions, highlights), one-click tagging of important moments, shareable summaries, CRM integration (Salesforce, HubSpot))",
+                        downloadLink: "https://fathom.video/",
+                        logoUrl: "./images/fathom_logo.png"
+                    },
+                    {
+                        name: "Trello",
+                        model: "無特定 AI 模型 (No specific AI model) (可能整合合作夥伴的 AI 模型或 Atlassian 自身的機器學習能力) (May integrate partner AI models or Atlassian's own machine learning capabilities)",
+                        pricing: "Free (免費版) / Standard ($6/用戶/月 或 年繳約 $5/用戶/月) / Premium ($12.50/用戶/月 或 年繳約 $10/用戶/月) / Enterprise (自定義價格) (Free / Standard ($6/user/month or approx. $5/user/month annually) / Premium ($12.50/user/month or approx. $10/user/month annually) / Enterprise (custom pricing))",
+                        freeTier: "提供基本功能，適合個人或小型團隊 (Offers basic features, suitable for individuals or small teams)",
+                        country: "澳洲 (Australia) (Atlassian)",
+                        functions: "看板式專案管理 (卡片、列表、看板), 任務分配與進度追蹤, 協作功能 (即時協作、評論、附件), 自動化 (Butler) (重複性任務自動執行), AI 輔助 (任務建議、總結卡片內容) (Kanban-style project management (cards, lists, boards), task assignment and progress tracking, collaboration features (real-time collaboration, comments, attachments), automation (Butler) (automates repetitive tasks), AI assistance (task suggestions, card content summaries))",
+                        downloadLink: "https://trello.com/",
+                        logoUrl: "./images/trello_logo.png"
+                    }
+                ]
+            },
+            "AI 自動化": {
+                icon: "⚡", // 閃電圖示 (Emoji)
+                color: "bg-teal-600", // 類別顏色 (Category color)
+                software: [
+                    {
+                        name: "Zapier",
+                        model: "無特定 AI 模型 (No specific AI model) (透過連接應用程式 API 實現自動化，可整合各種 AI 模型的 API) (Automates via connecting app APIs, can integrate various AI model APIs)",
+                        pricing: "Free (免費版) / Starter ($29.99/月 或 年繳約 $19.99/月) / Team ($69/月 或 年繳約 $50/月) / Company ($199/月 或 年繳約 $100/月) / Enterprise (Free / Starter ($29.99/month or approx. $19.99/month annually) / Team ($69/month or approx. $50/month annually) / Company ($199/month or approx. $100/month annually) / Enterprise)" ,
+                        freeTier: "支援5個 Zap，每月100次任務執行 (Supports 5 Zaps, 100 tasks per month)",
+                        country: "美國 (USA) (Zapier, Inc.)",
+                        functions: "應用程式集成 (6,000+ 應用程式), 工作流程自動化 (Zaps) (定義「如果...那麼...」規則), AI 整合 (將 AI 模型作為步驟), 無程式碼自動化 (App integration (6,000+ apps), workflow automation (Zaps) (defines 'if...then-' rules), AI integration (integrates AI models as steps), no-code automation)",
+                        downloadLink: "https://zapier.com/",
+                        logoUrl: "./images/zapier_logo.png"
+                    },
+                    {
+                        name: "Make",
+                        model: "無特定 AI 模型 (No specific AI model) (透過連接應用程式 API 實現可視化自動化流程，可整合第三方 AI 模型 API) (Automates via connecting app APIs for visual workflows, can integrate third-party AI model APIs)",
+                        pricing: "Free (免費版) / Core ($10.59/月 或 年繳約 $9/月) / Pro ($18.82/月 或 年繳約 $16/月) / Teams ($35.29/月 或 年繳約 $29/月) / Enterprise (Free / Core ($10.59/month or approx. $9/month annually) / Pro ($18.82/month or approx. $16/month annually) / Teams ($35.29/month or approx. $29/month annually) / Enterprise)",
+                        freeTier: "提供1個場景，每月1,000次操作 (Offers 1 scenario, 1,000 operations per month)",
+                        country: "德國 (Germany) (Celonis 旗下)",
+                        functions: "視覺化自動化構建器 (拖放模塊), 應用程式集成 (1,000+ 應用程式), 數據轉換和處理, AI 模塊 (整合 OpenAI, Google AI 等), 低程式碼/無程式碼 (Visual automation builder (drag-and-drop modules), app integration (1,000+ apps), data transformation and processing, AI modules (integrates OpenAI, Google AI, etc.), low-code/no-code)",
+                        downloadLink: "https://www.make.com/",
+                        logoUrl: "./images/make_logo.png"
+                    },
+                    {
+                        name: "N8N",
+                        model: "無特定 AI 模型 (No specific AI model) (開源自動化工具，允許用戶自行整合任何 AI 模型的 API) (Open-source automation tool, allows users to integrate any AI model API)",
+                        pricing: "Community (社群版，免費) / Starter (雲端版，$20/月 或 年繳約 $15/月) / Pro (雲端版，$50/月 或 年繳約 $35/月) / Enterprise (自定義價格) (Community (free) / Starter (cloud, $20/month or approx. $15/month annually) / Pro (cloud, $50/month or approx. $35/month annually) / Enterprise (custom pricing))",
+                        freeTier: "開源版免費，可自行部署 (Open-source version is free, can be self-deployed)",
+                        country: "德國 (Germany) (n8n)",
+                        functions: "可視化工作流程構建 (節點連接), 開源與自託管 (完全數據控制), 豐富的集成 (350+ 應用程式), AI 節點 (連接 OpenAI, Hugging Face), 低程式碼/無程式碼 (Open-source and self-hosted (full data control), visual workflow builder (drag-and-drop), rich connectors, AI modules (integrates with OpenAI, Hugging Face, etc.), low-code/no-code)",
+                        downloadLink: "https://n8n.io/",
+                        logoUrl: "./images/n8n_logo.png"
+                    },
+                    {
+                        name: "Relevance AI",
+                        model: "整合多種大型語言模型 (LLMs) 的 API (OpenAI GPT 系列, Anthropic Claude 系列, Google Gemini 等), 自研工具編排和 AI Agent 框架 (Integrates various Large Language Models (LLMs) APIs (OpenAI GPT series, Anthropic Claude series, Google Gemini, etc.), self-developed tool orchestration and AI Agent framework)",
+                        pricing: "Free (免費版) / Basic Plan ($39/月) / Pro Plan ($99/月) / Enterprise Plan (自定義價格) (Free / Basic Plan ($39/month) / Pro Plan ($99/month) / Enterprise Plan (custom pricing))",
+                        freeTier: "提供一定數量的 AI 運行次數和訪問權限 (Offers a certain number of AI runs and access)",
+                        country: "澳洲 (Australia) (Relevance AI)",
+                        functions: "AI Agent 構建 (自定義 Agent), AI 工作流自動化 (串聯多個 AI 模型和工具), 無程式碼界面, 數據處理, 文本生成和分析 (AI Agent building (custom agents), AI workflow automation (chains multiple AI models and tools), no-code interface, data processing, text generation and analysis)",
+                        downloadLink: "https://www.relevance.ai/",
+                        logoUrl: "./images/relevance_ai_logo.png"
+                    },
+                    {
+                        name: "Gumloop",
+                        model: "部署和管理 AI 代理的平台 (整合 OpenAI GPT 系列和其他 AI 模型 API) (Platform for deploying and managing AI agents (integrates OpenAI GPT series and other AI model APIs))",
+                        pricing: "按使用量或按團隊成員定價 (Billed per usage or per team member)",
+                        freeTier: "無法提供具體資訊 (Specific information not available)",
+                        country: "美國 (USA) (Gumloop)",
+                        functions: "AI 代理協調 (定義多個 AI 代理), 自動化複雜任務 (研究、數據整理、報告生成), 自然語言指令, 人機協作 (保留人工審核), 數據輸入/輸出 (與各種數據源和工具集成) (AI agent orchestration (defines multiple AI agents), automates complex tasks (research, data organization, report generation), natural language instructions, human-in-the-loop collaboration (retains human review), data input/output (integrates with various data sources and tools))",
+                        downloadLink: "https://www.gumloop.com/",
+                        logoUrl: "./images/gumloop_logo.png"
+                    },
+                    {
+                        name: "IFTTT",
+                        model: "無特定 AI 模型 (No specific AI model) (可整合一些 AI 服務作為其「Applets」的一部分) (Can integrate some AI services as part of its 'Applets')",
+                        pricing: "Free (免費版) / Pro ($3.50/月 或 年繳約 $2.5/月) / Pro+ ($6/月 或 年繳約 $5/月) (Free / Pro ($3.50/month or approx. $2.5/month annually) / Pro+ ($6/月 或 年繳約 $5/月) (Free / Pro ($3.50/month or approx. $2.5/month annually) / Pro+ ($6/month or approx. $5/month annually)))",
+                        freeTier: "可創建2個 Applets，無限次執行 (Can create 2 Applets, unlimited executions)",
+                        country: "美國 (USA) (IFTTT Inc.)",
+                        functions: "簡單自動化 (Applets: 「If This, Then That」), 連接多平台 (數百個應用程式、智慧設備), 智慧家居自動化, 社群媒體管理, 個人生產力 (Simple automation (Applets: 'If This, Then That'), connects multiple platforms (hundreds of apps, smart devices), smart home automation, social media management, personal productivity)",
+                        downloadLink: "https://ifttt.com/",
+                        logoUrl: "./images/ifttt_logo.png"
+                    },
+                    {
+                        name: "Pabbly Connect",
+                        model: "無特定 AI 模型 (No specific AI model) (透過 API 集成連接應用程式，可整合第三方 AI 服務) (Connects apps via API integration, can integrate third-party AI services)",
+                        pricing: "Starter ($24/月 或 年繳約 $16/月) / Standard ($49/月 或 年繳約 $33/月) / Pro ($99/月 或 年繳約 $66/月) (Starter ($24/month or approx. $16/month annually) / Standard ($49/month or approx. $33/month annually) / Pro ($99/month or approx. $66/month annually))",
+                        freeTier: "通常提供免費試用 (Usually offers free trial)",
+                        country: "印度 (India) (Pabbly)",
+                        functions: "多應用程式集成 (1,000+ 應用程式), 可視化工作流程構建 (拖放), 數據轉換和過濾, 無限工作流程 (相較其他工具), AI 服務整合 (作為橋樑) (Multi-app integration (1000+ apps), visual workflow building (drag-and-drop), data transformation and filtering, unlimited workflows (compared to other tools), AI service integration (as a bridge))",
+                        downloadLink: "https://www.pabbly.com/connect/",
+                        logoUrl: "./images/pabbly_connect_logo.png"
+                    },
+                    {
+                        name: "Bardeen AI",
+                        model: "整合大型語言模型 (LLMs) 和機器學習技術 (特別在網頁自動化和數據抓取) (Integrates Large Language Models (LLMs) and machine learning technology (especially for web automation and data scraping))",
+                        pricing: "Free (免費版) / Pro ($25/月 或 年繳約 $20/月) / Enterprise (自定義價格) (Free / Pro ($25/month or approx. $20/month annually) / Enterprise (custom pricing))",
+                        freeTier: "提供無限次自動化運行，但有某些功能限制 (Offers unlimited automation runs with some feature limitations)",
+                        country: "美國 (USA) (Bardeen AI)",
+                        functions: "網頁自動化 (抓取數據、填充表格、點擊), AI 輔助工作流 (自然語言命令創建腳本), 數據提取和整理, AI 內容摘要, 應用程式集成, 可程式化 API (Web automation (數據抓取, 表單填充, 點擊), AI-assisted workflows (自然語言命令腳本), 數據提取和組織, AI 內容摘要, 應用程式集成, 可程式化 API)" ,
+                        downloadLink: "https://www.bardeen.ai/",
+                        logoUrl: "./images/bardeen_ai_logo.png"
+                    },
+                    {
+                        name: "Flora AI",
+                        model: "可能涉及圖像辨識模型、環境數據分析模型，或整合 LLMs (May involve image recognition models, environmental data analysis models, or integrated LLMs)",
+                        pricing: "無法提供具體資訊 (Specific information not available)",
+                        freeTier: "無法提供具體資訊 (Specific information not available)",
+                        country: "未知 (Unknown)",
+                        functions: "植物識別 (透過圖像), 植物健康診斷, 園藝助手 (種植建議、養護), 環境監測數據分析 (Plant identification (via image), plant health diagnosis, gardening assistant (planting advice, care), environmental monitoring data analysis)",
+                        downloadLink: "https://www.flora.ai/",
+                        logoUrl: "./images/flora_ai_logo.png"
+                    },
+                    {
+                        name: "ActivePieces",
+                        model: "無特定 AI 模型 (No specific AI model) (開源自動化平台，允許整合各種 AI 模型的 API) (Open-source automation platform, allows integration of various AI model APIs)",
+                        pricing: "Community (社群版，免費) / Cloud Plans (Starter $9/月, Growth $29/月, Business $99/月) (Community (free) / Cloud Plans (Starter $9/month, Growth $29/month, Business $99/month))",
+                        freeTier: "開源版免費，可自行部署 (Open-source version is free, can be self-deployed)",
+                        country: "約旦 (Jordan)",
+                        functions: "開源與自託管 (完全控制權), 可視化工作流程構建器 (拖放), 豐富的連接器, AI 模塊 (與 OpenAI, Hugging Face 等集成), 低程式碼/無程式碼 (Open-source and self-hosted (full data control), visual workflow builder (drag-and-drop), rich connectors, AI modules (integrates with OpenAI, Hugging Face, etc.), low-code/no-code)",
+                        downloadLink: "https://www.activepieces.com/",
+                        logoUrl: "./images/activepieces_logo.png"
+                    }
+                ]
+            },
+            "AI 行銷": {
+                icon: "📈", // 趨勢圖示 (Emoji)
+                color: "bg-pink-600", // 類別顏色 (Category color)
+                software: [
+                    {
+                        name: "Writesonic",
+                        model: "GPT-3.5, GPT-4, 專有模型 (Proprietary Models)",
+                        pricing: "免費版 / 付費版 (Free / Paid)",
+                        freeTier: "每月提供約10,000字內容生成配額，可試用核心模板 (Approx. 10,000 words generation per month, core templates available for trial)",
+                        country: "美國 (USA)",
+                        functions: "AI文案生成、部落格文章、社群貼文、產品描述、SEO優化 (AI copywriting, blog posts, social media posts, product descriptions, SEO optimization)",
+                        downloadLink: "https://writesonic.com/",
+                        logoUrl: "./images/writesonic_logo.png"
+                    },
+                    {
+                        name: "Apollo",
+                        model: "整合數據分析模型、機器學習演算法、AI 和自然語言處理 (NLP) 技術 (Integrates data analysis models, machine learning algorithms, AI, and Natural Language Processing (NLP) technology)",
+                        pricing: "Free (免費版) / Basic ($59/月 或 年繳約 $49/月) / Professional ($99/月 或 年繳約 $79/月) / Custom (自定義價格) (Free / Basic ($59/month or approx. $49/month annually) / Professional ($99/month or approx. $79/month annually) / Custom (custom pricing))",
+                        freeTier: "提供每月有限的免費郵件和聯繫人 (Limited free email and phone lookups per month, basic features)",
+                        country: "美國 (USA) (Apollo.io)",
+                        functions: "銷售自動化、郵件行銷、潛在客戶開發 (Sales automation, email marketing, lead generation)",
+                        downloadLink: "https://www.apollo.io/",
+                        logoUrl: "./images/apollo_logo.png"
+                    },
+                    {
+                        name: "Octoparse",
+                        model: "無程式碼網頁爬蟲工具 (No-code web scraping tool) (可能使用機器學習演算法優化數據提取的準確性和穩定性) (May use machine learning algorithms to optimize data extraction accuracy and stability)",
+                        pricing: "Free (免費版) / Standard ($89/月 或 年繳約 $75/月) / Professional ($189/月 或 年繳約 $169/月) / Enterprise (自定義價格) (Free / Standard ($89/month or approx. $75/month annually) / Professional ($189/month or approx. $169/month annually) / Enterprise (custom pricing))",
+                        freeTier: "提供基本功能，有限的雲端資料抓取和任務數量 (Offers basic features, limited cloud data scraping and task count)",
+                        country: "中國 (China) (Octoparse)",
+                        functions: "網頁數據抓取 (無需程式碼), 點擊式界面 (設定抓取規則), 自動數據提取 (文字、圖片、連結), 定時抓取, 雲端平台, IP 代理, 數據導出 (Excel, CSV, JSON) (Web data scraping (no code needed), click-based interface (sets scraping rules), automated data extraction (text, images, links), scheduled scraping, cloud platform, IP proxy, data export (Excel, CSV, JSON))",
+                        downloadLink: "https://www.octoparse.com/",
+                        logoUrl: "./images/octoparse_logo.png"
+                    },
+                    {
+                        name: "Browse AI",
+                        model: "結合機器學習和視覺識別技術 (Optimized for data scraping and monitoring) (Combines machine learning and visual recognition technology)",
+                        pricing: "Free (免費版) / Starter ($49/月 或 年繳約 $39/月) / Professional ($149/月 或 年繳約 $99/月) (Free / Starter ($49/month or approx. $39/month annually) / Professional ($149/month or approx. $99/month annually))",
+                        freeTier: "提供每月50次信用點數 (Offers 50 credits per month)",
+                        country: "美國 (USA)",
+                        functions: "網頁數據監控、自動化數據提取 (Web data monitoring, automated data extraction)",
+                        downloadLink: "https://www.browse.ai/",
+                        logoUrl: "./images/browse_ai_logo.png"
+                    },
+                    {
+                        name: "SocialBee",
+                        model: "社群媒體發布和管理工具 (Social media publishing and management tool) (可能整合機器學習用於內容推薦、最佳發布時間分析，並可能整合生成式 AI 輔助文案寫作) (May integrate machine learning for content recommendations, optimal posting time analysis, and generative AI for copywriting)",
+                        pricing: "Bootstrap Plan ($29/月 或 年繳約 $24/月) / Accelerate Plan ($49/月 或 年繳約 $40/月) / Pro Plan ($99/月 或 年繳約 $82/月) (Bootstrap Plan ($29/month or approx. $24/month annually) / Accelerate Plan ($49/month or approx. $40/month annually) / Pro Plan ($99/月 或 年繳約 $82/月) (Bootstrap Plan ($29/month or approx. $24/month annually) / Accelerate Plan ($49/month or approx. $40/month annually) / Pro Plan ($99/month or approx. $82/month annually))",
+                        freeTier: "提供14天免費試用 (Offers 14-day free trial)",
+                        country: "羅馬尼亞 (Romania) (SocialBee)",
+                        functions: "社群媒體排程 (自動發布到多平台), 內容分類與循環發布, 社群媒體分析 (績效、互動), AI 寫作輔助 (文案), RSS 提要導入 (Social media scheduling (auto-posts to multiple platforms), content categorization and recycling, social media analytics (performance, engagement), AI writing assistance (copywriting), RSS feed import)",
+                        downloadLink: "https://socialbee.io/",
+                        logoUrl: "./images/socialbee_logo.png"
+                    },
+                    {
+                        name: "AdCreative AI",
+                        model: "專有生成式 AI 模型 (訓練用於高效能廣告圖片和影片), 整合機器學習演算法 (分析廣告數據) (Proprietary generative AI model (trained for high-performing ad images and videos), integrates machine learning algorithms (analyzes ad data))",
+                        pricing: "Starter ($29/月 或 年繳約 $21/月) / Professional ($59/月 或 年繳約 $44/月) / Premium ($99/月 或 年繳約 $74/月) / 更高階方案 (Higher tier plans) (Starter ($29/month or approx. $21/month annually) / Professional ($59/month or approx. $44/month annually) / Premium ($99/month or approx. $74/month annually) / Higher tier plans)",
+                        freeTier: "提供免費試用 (Offers free trial)",
+                        country: "土耳其 (Turkey) (AdCreative.ai)",
+                        functions: "AI廣告創意生成、廣告文案 (AI ad creative generation, ad copy)",
+                        downloadLink: "https://adcreative.ai/",
+                        logoUrl: "./images/adcreative_ai_logo.png"
+                    },
+                    {
+                        name: "Keyword Insights",
+                        model: "整合自然語言處理 (NLP) 模型和機器學習演算法 (分析 Google 搜尋數據), 可能整合 AI 撰寫輔助 (Integrates Natural Language Processing (NLP) models and machine learning algorithms (analyzes Google search data), may integrate AI writing assistance)",
+                        pricing: "Starter (£49/月 或 年繳約 £39/月) / Growth (£99/月 或 年繳約 £79/月) / Agency (£199/月 或 年繳約 £159/月) (Starter (£49/month or approx. £39/month annually) / Growth (£99/month or approx. £79/month annually) / Agency (£199/month or approx. £159/month annually))",
+                        freeTier: "提供免費試用 (Offers free trial)",
+                        country: "英國 (UK) (Keyword Insights)",
+                        functions: "AI 關鍵詞集群 (分組到主題), 搜尋意圖分析, 內容規劃 (生成大綱、寫作簡報), 競爭分析, AI 撰寫輔助, Google Search Console 整合 (AI keyword clustering (groups into topics), search intent analysis, content planning (generates outlines, writing briefs), competitive analysis, AI writing assistant (Keywords Explorer, Content Editor))",
+                        downloadLink: "https://keywordinsights.ai/",
+                        logoUrl: "./images/keyword_insights_logo.png"
+                    },
+                    {
+                        name: "Ahrefs",
+                        model: "綜合性 SEO 和內容行銷工具 (Comprehensive SEO and content marketing tool) (擁有自己的網路爬蟲 Ahrefsbot, 整合數據分析和機器學習模型, 近年整合 NLP 和生成式 AI) (Has its own web crawler Ahrefsbot, integrates data analysis and machine learning models, recently integrates NLP and generative AI)",
+                        pricing: "Lite Plan ($99/月 或 年繳約 $83/月) / Standard Plan ($199/月 或 年繳約 $166/月) / Advanced Plan ($399/月 或 年繳約 $333/月) / Enterprise Plan ($999/月 或 年繳約 $833/月) (Lite Plan ($99/month or approx. $83/month annually) / Standard Plan ($199/month or approx. $166/month annually) / Advanced Plan ($399/month or approx. $333/month annually) / Enterprise Plan ($999/month or approx. $833/month annually)))",
+                        freeTier: "提供7天試用，費用約為 $7 美元 (Offers 7-day trial for approx. $7)",
+                        country: "新加坡 (Singapore) (Ahrefs Pte. Ltd.)",
+                        functions: "網站審計 (技術 SEO 問題), 關鍵詞研究 (想法、難度、搜尋量、意圖), 反向連結分析, 競爭對手分析 (排名、流量、內容、連結), 內容探索器, 排名追蹤, AI 寫作助手 (Keywords Explorer, Content Editor) (Site audit (technical SEO issues), keyword research (ideas, difficulty, search volume, intent), backlink analysis, competitor analysis (rankings, traffic, content, links), content explorer, rank tracking, AI writing assistant (Keywords Explorer, Content Editor))",
+                        downloadLink: "https://ahrefs.com/",
+                        logoUrl: "./images/ahrefs_logo.png"
+                    },
+                    {
+                        name: "Semrush",
+                        model: "整合多種 AI 和機器學習模型 (自然語言處理 NLP, 機器學習演算法), 近年整合生成式 AI (如 GPT 系列) (Integrates various AI and machine learning models (NLP, ML algorithms), recently integrates generative AI (e.g., GPT series))",
+                        pricing: "Pro Plan ($129.95/月 或 年繳約 $108.33/月) / Guru Plan ($249.95/月 或 年繳約 $208.33/月) / Business Plan ($499.95/月 或 年繳約 $416.66/月) (Pro Plan ($129.95/month or approx. $108.33/month annually) / Guru Plan ($249.95/month or approx. $208.33/month annually) / Business Plan ($499.95/月 或 年繳約 $416.66/月) (Pro Plan ($129.95/month or approx. $108.33/month annually) / Guru Plan ($249.95/month or approx. $208.33/month annually) / Business Plan ($499.95/month or approx. $416.66/month annually)))",
+                        freeTier: "提供有限功能的免費試用或免費帳戶 (Offers free trial or free account with limited features)",
+                        country: "美國 (USA) (Semrush Holdings, Inc.)",
+                        functions: "SEO 工具 (關鍵詞研究、網站審計、排名追蹤、反向連結分析), 內容行銷 (主題研究、寫作助手、內容優化), 社群媒體管理, 競爭分析, 付費廣告 (PPC) 研究 (SEO tools (keyword research, site audit, rank tracking, backlink analysis), content marketing (topic research, writing assistant, content optimization), social media management, competitor analysis, Paid Ads (PPC) research)",
+                        downloadLink: "https://www.semrush.com/",
+                        logoUrl: "./images/semrush_logo.png"
+                    },
+                    {
+                        name: "Surfer SEO",
+                        model: "整合自然語言處理 (NLP) 模型和機器學習演算法, 可能整合生成式 AI (Integrates Natural Language Processing (NLP) models and machine learning algorithms, may integrate generative AI)",
+                        pricing: "Essential Plan ($89/月 或 年繳約 $69/月) / Advanced Plan ($179/月 或 年繳約 $149/月) / Max Plan ($299/月 或 年繳約 $249/月) (Essential Plan ($89/month or approx. $69/month annually) / Advanced Plan ($179/month or approx. $149/月) / Max Plan ($299/月 或 年繳約 $249/月) (Essential Plan ($89/month or approx. $69/month annually) / Advanced Plan ($179/month or approx. $149/month annually) / Max Plan ($299/month or approx. $249/month annually)))",
+                        freeTier: "提供免費試用 (Offers free trial)",
+                        country: "波蘭 (Poland) (Surfer SEO)",
+                        functions: "內容編輯器 (SEO 優化建議), 關鍵詞研究, 內容審計, 內容大綱生成, 內建 AI 寫作 (生成段落或重寫) (Content editor (SEO optimization suggestions), keyword research, content audit, content outline generation, built-in AI writing (generates paragraphs or rewrites))",
+                        downloadLink: "https://surferseo.com/",
+                        logoUrl: "./images/surfer_seo_logo.png"
+                    }
+                ]
+            }
+        };
+
+        // 主要應用程式組件 (Main App component)
+        const App = () => {
+            // 管理當前視圖的狀態：'categories'、'softwareList' 或 'softwareDetail' (State to manage the current view: 'categories' 或 'softwareList' 或 'softwareDetail')
+            const [currentView, setCurrentView] = React.useState('categories');
+            // 儲存當前選定類別的狀態 (State to store the currently selected category)
+            const [selectedCategory, setSelectedCategory] = React.useState('');
+            // 儲存用於詳細視圖的當前選定軟體的狀態 (State to store the currently selected software for detail view)
+            const [selectedSoftware, setSelectedSoftware] = React.useState(null);
+
+            // 處理類別點擊的函數 (Function to handle category click)
+            const handleCategoryClick = (category) => {
+                setSelectedCategory(category);
+                setCurrentView('softwareList');
+            };
+
+            // 處理軟體點擊的函數 (Function to handle software click)
+            const handleSoftwareClick = (software) => {
+                setSelectedSoftware(software);
+                setCurrentView('softwareDetail');
+            };
+
+            // 返回類別視圖的函數 (Function to go back to categories view)
+            const goToCategories = () => {
+                setCurrentView('categories');
+                setSelectedCategory('');
+                setSelectedSoftware(null);
+            };
+
+            // 返回軟體列表視圖的函數 (Function to go back to software list view)
+            const goToSoftwareList = () => {
+                setCurrentView('softwareList');
+                setSelectedSoftware(null);
+            };
+
+            return (
+                // 主容器，設置最小高度、背景色、字體、內邊距，並居中內容 (Main container, sets min height, background color, font, padding, and centers content)
+                <div className="min-h-screen bg-gray-100 font-inter p-4 flex flex-col items-center justify-center">
+                    {/* 內容卡片，設置背景色、圓角、陰影、內邊距和最大寬度 (Content card, sets background color, rounded corners, shadow, padding, and max width) */}
+                    <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-4xl">
+                        {/* 頁眉部分，包含返回按鈕和標題 (Header section, includes back button and title) */}
+                        <div className="flex items-center justify-between mb-6">
+                            {/* 只有當前視圖不是 'categories' 時才顯示返回按鈕 (Only show back button if current view is not 'categories') */}
+                            {currentView !== 'categories' && (
+                                <button
+                                    onClick={currentView === 'softwareList' ? goToCategories : goToSoftwareList}
+                                    className="flex items-center text-blue-600 hover:text-blue-800 transition-colors duration-200"
+                                >
+                                    {/* 返回箭頭圖示 (Back arrow icon) */}
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
+                                    </svg>
+                                    {/* 返回按鈕文本 (Back button text) */}
+                                    {currentView === 'softwareList' ? '返回類別 (Back to Categories)' : '返回列表 (Back to List)'}
+                                </button>
+                            )}
+                            {/* 標題 (Title) */}
+                            <h1 className="text-3xl font-bold text-gray-800 text-center flex-grow">
+                                AI 軟體分類 (AI Software Categories)
+                            </h1>
+                            {/* 對齊用的佔位符 (Placeholder for alignment) */}
+                            {currentView !== 'categories' && <div className="w-24"></div>}
+                        </div>
+
+                        {/* 類別視圖 (Categories View) */}
+                        {currentView === 'categories' && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {Object.keys(aiSoftwareData).map((category) => {
+                                    const IconEmoji = aiSoftwareData[category].icon; // 獲取對應的 Emoji (Get the corresponding Emoji)
+                                    // 確保 categoryColor 存在，如果沒有則使用預設顏色 (Ensure categoryColor exists, use default if not)
+                                    const categoryColor = aiSoftwareData[category].color || "bg-gray-500";
+                                    return (
+                                        <div
+                                            key={category}
+                                            onClick={() => handleCategoryClick(category)}
+                                            className={`${categoryColor} text-white p-6 rounded-lg shadow-md hover:${categoryColor.replace('500', '700').replace('600', '700')} cursor-pointer transition-all duration-300 transform hover:scale-105 flex flex-col items-center justify-center text-center text-xl font-semibold`}
+                                        >
+                                            {IconEmoji && <span className="text-5xl mb-2">{IconEmoji}</span>} {/* 顯示 Emoji (Display Emoji) */}
+                                            {category}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        )}
+
+                        {/* 軟體列表視圖 (Software List View) */}
+                        {currentView === 'softwareList' && (
+                            <div>
+                                <h2 className="text-2xl font-semibold text-gray-700 mb-4 text-center">{selectedCategory}</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {aiSoftwareData[selectedCategory].software.map((software) => {
+                                        // 確保 categoryColor 存在，如果沒有則使用預設顏色 (Ensure categoryColor exists, use default if not)
+                                        const categoryColorBase = (aiSoftwareData[selectedCategory].color || "bg-gray-500").replace('bg-', ''); // 獲取基礎顏色名稱 (Get base color name)
+                                        const colorShade = Math.max(100, parseInt(categoryColorBase.split('-')[1] || 500) - 200); // 提取顏色深度並確保不低於100 (Extract color shade and ensure it's not below 100)
+                                        const hoverShade = Math.min(900, parseInt(categoryColorBase.split('-')[1] || 500) + 100); // 計算懸停時的顏色深度 (Calculate hover shade)
+
+                                        return (
+                                            <div
+                                                key={software.name}
+                                                onClick={() => handleSoftwareClick(software)}
+                                                className={`bg-${categoryColorBase.split('-')[0]}-${colorShade} text-white p-4 rounded-lg shadow-md hover:bg-${categoryColorBase.split('-')[0]}-${hoverShade} cursor-pointer transition-all duration-300 transform hover:scale-105 flex flex-col items-center justify-center text-center text-lg font-medium`}
+                                            >
+                                                {software.logoUrl && (
+                                                    <img
+                                                        src={software.logoUrl}
+                                                        alt={`${software.name} Logo`}
+                                                        className="w-12 h-12 mb-2 rounded-full object-contain bg-white p-1"
+                                                        onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/60x60/cccccc/ffffff?text=Logo'; }} // 圖片載入失敗時的備用方案 (Fallback for broken images)
+                                                    />
+                                                )}
+                                                {software.name}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* 軟體詳細視圖 (Software Detail View) */}
+                        {currentView === 'softwareDetail' && selectedSoftware && (
+                            <div className="bg-gray-50 p-6 rounded-lg shadow-inner">
+                                <div className="flex items-center justify-center mb-4">
+                                    {selectedSoftware.logoUrl && (
+                                        <img
+                                            src={selectedSoftware.logoUrl}
+                                            alt={`${selectedSoftware.name} Logo`}
+                                            className="w-16 h-16 mr-4 rounded-full object-contain bg-white p-2"
+                                            onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/80x80/cccccc/ffffff?text=Logo'; }} // 圖片載入失敗時的備用方案 (Fallback for broken images)
+                                        />
+                                    )}
+                                    <h2 className="text-2xl font-bold text-gray-800 text-center">{selectedSoftware.name}</h2>
+                                </div>
+                                <div className="space-y-3 text-gray-700">
+                                    <p><strong>AI 模型 (AI Model):</strong> {selectedSoftware.model}</p>
+                                    <p><strong>會員費用 (Membership Fees):</strong> {selectedSoftware.pricing}</p>
+                                    <p><strong>免費權限 (Free Tier Permissions):</strong> {selectedSoftware.freeTier}</p>
+                                    <p><strong>研發團隊國家 (Developing Team Country):</strong> {selectedSoftware.country}</p>
+                                    <p><strong>主要功能 (Main Functions):</strong> {selectedSoftware.functions}</p>
+                                    {selectedSoftware.downloadLink && (
+                                        <p>
+                                            <strong>下載/訪問連結 (Download/Access Link):</strong>{' '}
+                                            <a
+                                                href={selectedSoftware.downloadLink}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-blue-600 hover:underline"
+                                            >
+                                                {selectedSoftware.downloadLink}
+                                            </a>
+                                        </p>
+                                    )}
+                                    {selectedSoftware.youtubeTutorialLink && (
+                                        <p>
+                                            <strong>YouTube教學連結 (YouTube Tutorial Link):</strong>{' '}
+                                            <a
+                                                href={selectedSoftware.youtubeTutorialLink}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-blue-600 hover:underline"
+                                            >
+                                                {selectedSoftware.youtubeTutorialLink}
+                                            </a>
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                        {/* 加入 Masky Wang 製作 (Add Made by Masky Wang) */}
+                        <div className="text-center text-gray-500 text-sm mt-8">
+                            Masky Wang 製作
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // 將 React 應用程式渲染到 DOM 中 (Render the React application to the DOM)
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
